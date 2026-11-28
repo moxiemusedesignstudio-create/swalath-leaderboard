@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Swalath Leaderboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
@@ -49,21 +49,18 @@
       padding-bottom: 2.5rem;
     }
 
-    .arabic { font-family: 'Amiri', serif; direction: rtl; }
     .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
 
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 1rem;
-      text-align: center;
       position: sticky;
       top: 0;
       z-index: 10;
       box-shadow: var(--shadow);
     }
 
-    .bismillah { font-size: 1.55rem; color: var(--primary); margin-bottom: 0.1rem; }
     .header-row {
       display: flex;
       justify-content: space-between;
@@ -197,11 +194,10 @@
 <body>
 
 <header>
-  <div class="bismillah arabic" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="header-row">
     <h1 id="app-title">Swalath Updates</h1>
     <div class="controls">
-      <button id="lang-toggle" type="button">English</button>
+      <button id="lang-toggle" type="button">മലയാളം</button>
       <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
       <button id="refresh-btn" type="button" aria-label="Refresh">↻</button>
     </div>
@@ -211,23 +207,23 @@
 <main class="container">
   <section class="totals-grid">
     <div class="stat-card">
-      <div class="stat-label" id="lbl-daily-total">ഇന്നത്തെ ആകെ സ്വലാത്ത്</div>
+      <div class="stat-label" id="lbl-daily-total">Daily Group Total</div>
       <div class="stat-value" id="val-daily-total">0</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label" id="lbl-weekly-total">ഈ ആഴ്ചയിലെ ആകെ</div>
+      <div class="stat-label" id="lbl-weekly-total">Weekly Group Total</div>
       <div class="stat-value" id="val-weekly-total">0</div>
     </div>
   </section>
 
   <section class="date-panel">
-    <label for="date-picker" id="lbl-date">തീയതി തിരഞ്ഞെടുക്കുക</label>
+    <label for="date-picker" id="lbl-date">Select Date</label>
     <input type="date" id="date-picker" />
   </section>
 
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tab-daily" role="tab">ദിവസേന ടോപ്പ് 10</button>
-    <button class="tab-btn" id="tab-weekly" role="tab">ആഴ്ചയിലെ ടോപ്പ് 10</button>
+    <button class="tab-btn active" id="tab-daily" role="tab">Daily Top 10</button>
+    <button class="tab-btn" id="tab-weekly" role="tab">Weekly Top 10</button>
   </div>
 
   <section id="leaderboard-container" aria-live="polite"></section>
@@ -245,7 +241,7 @@ const CONFIG = {
   COUNT_COLUMN_NAME: "Today's Swalath Count",
   WEEK_START: "monday",
   REFRESH_MINUTES: 5,
-  DEFAULT_LANGUAGE: "ml"
+  DEFAULT_LANGUAGE: "en"
 };
 
 const TRANSLATIONS = {
@@ -282,7 +278,7 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_lang") || CONFIG.DEFAULT_LANGUAGE,
+  lang: localStorage.getItem("swalath_lang_v2") || CONFIG.DEFAULT_LANGUAGE,
   theme: localStorage.getItem("swalath_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   activeTab: "daily",
   selectedDate: getTodayKolkata(),
@@ -436,12 +432,10 @@ function render() {
     return;
   }
 
-  // Daily calculation
   const dayRecs = state.records.filter(r => r.date === state.selectedDate);
   const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
   const dailySorted = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
-  // Weekly calculation
   const { start, end } = getWeekBounds(state.selectedDate);
   const weekRecs = state.records.filter(r => r.date >= start && r.date <= end);
   const weeklyTotal = weekRecs.reduce((s, r) => s + r.total, 0);
@@ -534,7 +528,7 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_lang", state.lang);
+    localStorage.setItem("swalath_lang_v2", state.lang);
     render();
   });
 
