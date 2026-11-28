@@ -98,7 +98,6 @@
     button:hover { background: var(--surface-alt); }
     .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 
-    /* Hadith Banner */
     .hadith-banner {
       background: linear-gradient(135deg, var(--primary-soft), var(--surface));
       border: 1px solid var(--primary);
@@ -132,42 +131,39 @@
       padding-top: 0.6rem;
     }
 
-    .top-bar {
+    .totals-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.75rem;
       margin-bottom: 1rem;
-      align-items: stretch;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
+      text-align: center;
       box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
     }
 
     .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.15rem; }
+    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
 
-    .date-card {
+    .date-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.85rem 1rem;
-      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.35rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
     }
 
-    .date-card label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
-    .date-card input { width: 100%; }
+    .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
     .lb-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
@@ -179,15 +175,31 @@
       box-shadow: var(--shadow);
     }
 
+    .lb-card.top-1 { border-color: #eab308; background: linear-gradient(to right, rgba(250, 204, 21, 0.08), var(--surface)); }
+    .lb-card.top-2 { border-color: #94a3b8; }
+    .lb-card.top-3 { border-color: #f97316; }
+
     .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .rank-name { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1rem; }
 
-    .rank-badge {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+    .trophy-badge {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
     }
+
+    .trophy-1 { background: #fef08a; border-color: #eab308; font-size: 1.15rem; }
+    .trophy-2 { background: #e2e8f0; border-color: #94a3b8; font-size: 1.1rem; }
+    .trophy-3 { background: #fed7aa; border-color: #f97316; font-size: 1.1rem; }
 
     .total-pill { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
 
@@ -223,6 +235,7 @@
     .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -245,15 +258,20 @@
     </div>
   </section>
 
-  <section class="top-bar">
+  <section class="totals-grid">
     <div class="stat-card">
       <div class="stat-label" id="lbl-daily-total">Daily Total</div>
       <div class="stat-value" id="val-daily-total">0</div>
     </div>
-    <div class="date-card">
-      <label for="date-picker" id="lbl-date">Select Date</label>
-      <input type="date" id="date-picker" />
+    <div class="stat-card">
+      <div class="stat-label" id="lbl-overall-total">Overall Total</div>
+      <div class="stat-value" id="val-overall-total">0</div>
     </div>
+  </section>
+
+  <section class="date-panel">
+    <label for="date-picker" id="lbl-date">Select Date</label>
+    <input type="date" id="date-picker" />
   </section>
 
   <section id="leaderboard-container" aria-live="polite"></section>
@@ -276,6 +294,7 @@ const CONFIG = {
 const TRANSLATIONS = {
   en: {
     dailyTotal: "Daily Total",
+    overallTotal: "Overall Total",
     selectDate: "Select Date",
     loading: "Loading submissions...",
     emptyDaily: "No submissions found for this date.",
@@ -287,6 +306,7 @@ const TRANSLATIONS = {
   },
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ സ്വലാത്ത്",
+    overallTotal: "മൊത്തത്തിലുള്ള ആകെ സ്വലാത്ത്",
     selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
     loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
     emptyDaily: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
@@ -299,8 +319,8 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v2_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v2_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v3_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v3_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   selectedDate: getTodayKolkata(),
   records: [],
   loading: true,
@@ -416,12 +436,20 @@ function t(key) {
   return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.en[key] || key;
 }
 
+function getRankIcon(rank) {
+  if (rank === 1) return "🏆";
+  if (rank === 2) return "🥈";
+  if (rank === 3) return "🥉";
+  return `${rank}`;
+}
+
 function render() {
   document.documentElement.setAttribute("data-theme", state.theme);
   document.documentElement.lang = state.lang;
   document.getElementById("app-title").textContent = CONFIG.GROUP_NAME;
   document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
   document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
+  document.getElementById("lbl-overall-total").textContent = t("overallTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
 
   const container = document.getElementById("leaderboard-container");
@@ -437,27 +465,33 @@ function render() {
     return;
   }
 
-  // All submissions for selected date (no Top 10 cap)
+  // Overall total across all deduplicated submissions
+  const overallTotal = state.records.reduce((s, r) => s + r.total, 0);
+
+  // Daily submissions for selected date
   const dayRecs = state.records.filter(r => r.date === state.selectedDate);
   const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
   const entries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
+  document.getElementById("val-overall-total").textContent = overallTotal.toLocaleString();
 
   if (entries.length === 0) {
     container.innerHTML = `<div class="state-box">${escapeHtml(t("emptyDaily"))}</div>`;
   } else {
     container.innerHTML = `<div class="lb-list">${entries.map((item, idx) => {
       const rank = idx + 1;
+      const topClass = rank <= 3 ? `top-${rank}` : "";
+      const trophyClass = rank <= 3 ? `trophy-${rank}` : "";
       const displayName = item.isPublic ? item.name : t("anonymous");
       const pct = Math.min(100, Math.round((item.total / (CONFIG.DAILY_TARGET || 1)) * 100));
       const done = item.total >= CONFIG.DAILY_TARGET;
 
       return `
-        <article class="lb-card">
+        <article class="lb-card ${topClass}">
           <div class="lb-top">
             <div class="rank-name">
-              <span class="rank-badge">${rank}</span>
+              <span class="trophy-badge ${trophyClass}">${getRankIcon(rank)}</span>
               <span>${escapeHtml(displayName)}</span>
             </div>
             <div class="total-pill">${item.total.toLocaleString()}</div>
@@ -508,13 +542,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v2_lang", state.lang);
+    localStorage.setItem("swalath_v3_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v2_theme", state.theme);
+    localStorage.setItem("swalath_v3_theme", state.theme);
     render();
   });
 
