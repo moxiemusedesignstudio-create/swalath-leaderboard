@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhikr Circle</title>
+<script>try{var t=localStorage.getItem('dc_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#4f46e5;--brand2:#7c3aed;--ok:#16a34a;--me:#eef2ff}
+:root[data-theme=dark]{--bg:#0f1220;--card:#181c2e;--text:#e8eaf3;--muted:#9aa3b8;--line:#2a2f47;--me:#262a52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,'Noto Sans Malayalam',system-ui,sans-serif}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 16px 26px;text-align:center;position:relative;border-radius:0 0 24px 24px}
+.ar{font:700 26px Amiri,serif}
+h1{margin:2px 0 0;font-size:22px}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.tools button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:7px 11px;cursor:pointer;font:inherit}
+main{max-width:720px;margin:0 auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-18px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stat{padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--brand)}
+.stat span{font-size:12px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--text);padding:9px 16px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--brand);color:#fff}
+input,select,.btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit}
+.btn{cursor:pointer}.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.grow{flex:1;min-width:130px}
+#banner{margin:8px 0;padding:12px;border-radius:14px;background:#16a34a22;border:1px solid #16a34a55;text-align:center;font-weight:600}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+li.me{background:var(--me);border-color:var(--brand)}
+.rk{font-weight:700;text-align:center;font-size:18px;color:var(--muted)}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted)}
+.tot{font-weight:700;font-size:18px;color:var(--brand)}
+.pb{height:6px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.acts .btn{flex:1;text-align:center;font-weight:600}
+.wa{background:#25d366;color:#fff;border-color:#25d366}
+details{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.msg{text-align:center;color:var(--muted);padding:30px 10px}
+#upd{text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="tools"><button id="lang" aria-label="Language"></button><button id="theme" aria-label="Theme">◐</button></div>
+  <div class="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <h1 id="title"></h1>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div class="bar">
+    <div class="seg"><button id="mD"></button><button id="mW"></button></div>
+    <button class="btn" id="prev" aria-label="Previous">◀</button>
+    <input type="date" id="dt" aria-label="Date">
+    <button class="btn" id="next" aria-label="Next">▶</button>
+    <button class="btn" id="today"></button>
+  </div>
+  <div class="bar"><input class="grow" id="q" type="search"><select class="grow" id="me" aria-label="Me"></select></div>
+  <div id="banner" hidden></div>
+  <ol id="list"></ol>
+  <div class="acts">
+    <button class="btn wa" id="shWa"></button>
+    <button class="btn" id="shCopy"></button>
+    <button class="btn" id="shImg"></button>
+  </div>
+  <details id="inact"></details>
+  <p id="upd"></p>
+</main>
+<script>
+/* ============ CONFIG: edit only this block ============ */
+const CONFIG = {
+  CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv',
+  GROUP_NAME: 'Dhikr Circle',
+  TARGETS: { default: 100 },      // per dhikr, e.g. { Swalath: 100, Istighfar: 50, default: 100 }
+  WEEK_START: 1,                  // 1 = Monday, 0 = Sunday
+  REFRESH_MINUTES: 5,
+  DEFAULT_LANGUAGE: 'en',         // 'en' or 'ml'
+  TIMEZONE: 'Asia/Kolkata',
+  INACTIVE_DAYS: 3,
+  DATE_ORDER: 'auto'              // 'auto' | 'dmy' | 'mdy' (use if dates look wrong)
+};
+
+/* ============ Translations ============ */
+const I18N = {
+  en:{daily:'Daily',weekly:'Weekly',today:'Today',dayTotal:'Day total',weekTotal:'Week total',active:'Active members',
+    search:'Search name',me:'Who am I?',wa:'Share on WhatsApp',copy:'Copy text',img:'Share image',copied:'Copied!',
+    inactive:'Inactive for {n}+ days',none:'No entries for this period yet',anon:'Anonymous',groupTotal:'Group total',
+    mash:'Masha Allah! You completed today\'s target.',err:'Could not load data.',retry:'Retry',loading:'Loading…',
+    upd:'Last updated',days:'days',you:'you'},
+  ml:{daily:'ദിവസം',weekly:'ആഴ്ച',today:'ഇന്ന്',dayTotal:'ദിവസത്തെ ആകെ',weekTotal:'ആഴ്ചയിലെ ആകെ',active:'സജീവ അംഗങ്ങൾ',
+    search:'പേര് തിരയുക',me:'ഞാൻ ആര്?',wa:'WhatsApp-ൽ പങ്കിടുക',copy:'ടെക്സ്റ്റ് കോപ്പി',img:'ചിത്രം പങ്കിടുക',copied:'കോപ്പി ചെയ്തു!',
+    inactive:'{n}+ ദിവസമായി സജീവമല്ല',none:'ഈ കാലയളവിൽ എൻട്രികൾ ഇല്ല',anon:'അജ്ഞാതൻ',groupTotal:'ഗ്രൂപ്പ് ആകെ',
+    mash:'മാശാ അല്ലാഹ്! ഇന്നത്തെ ലക്ഷ്യം പൂർത്തിയാക്കി.',err:'വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.',retry:'വീണ്ടും ശ്രമിക്കുക',loading:'ലോഡ് ചെയ്യുന്നു…',
+    upd:'അവസാനം പുതുക്കിയത്',days:'ദിവസം',you:'ഞാൻ'}
+};
+
+/* ============ State & helpers ============ */
+const $ = id => document.getElementById(id);
+const S = { lang: localStorage.getItem('dc_lang') || CONFIG.DEFAULT_LANGUAGE, mode:'daily', date:null, q:'', me: localStorage.getItem('dc_me') || '' };
+const t = k => I18N[S.lang][k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const fmt = n => n.toLocaleString('en-IN');
+const todayKey = () => new Date().toLocaleDateString('en-CA',{timeZone:CONFIG.TIMEZONE});
+const addDays = (k,n) => { const d=new Date(k+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const weekStart = k => addDays(k, -((new Date(k+'T00:00:00Z').getUTCDay() - CONFIG.WEEK_START + 7) % 7));
+const niceDate = k => new Date(k+'T00:00:00Z').toLocaleDateString(S.lang==='ml'?'ml-IN':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+
+/* ============ CSV parsing (handles quotes and commas) ============ */
+function parseCSV(text){
+  const rows=[]; let r=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===',') { r.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; r.push(f); f=''; rows.push(r); r=[]; }
+    else f+=c;
+  }
+  if(f!==''||r.length){ r.push(f); rows.push(r); }
+  return rows.filter(x=>x.some(v=>v.trim()!==''));
+}
+
+/* ============ Date parsing (dd/mm/yyyy, mm/dd/yyyy, yyyy-mm-dd) ============ */
+function guessOrder(rows, cols){
+  if(CONFIG.DATE_ORDER!=='auto') return CONFIG.DATE_ORDER;
+  let dmy=false, mdy=false;
+  for(const r of rows) for(const c of cols){
+    const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec((r[c]||'').trim());
+    if(!m) continue; if(+m[1]>12) dmy=true; if(+m[2]>12) mdy=true;
+  }
+  return (mdy&&!dmy)?'mdy':'dmy';
+}
+function parseDT(s, order){
+  s=(s||'').trim(); let y,mo,d,h,mi,se;
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+  if(m){ y=m[1];mo=m[2];d=m[3];h=m[4];mi=m[5];se=m[6]; }
+  else{
+    m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+    if(!m) return null;
+    d = order==='mdy' ? m[2] : m[1]; mo = order==='mdy' ? m[1] : m[2];
+    y=m[3];h=m[4];mi=m[5];se=m[6];
+  }
+  y=+y;mo=+mo;d=+d;h=+(h||0);mi=+(mi||0);se=+(se||0);
+  if(mo<1||mo>12||d<1||d>31) return null;
+  return { key:y+'-'+pad(mo)+'-'+pad(d), ms:Date.UTC(y,mo-1,d,h,mi,se) };
+}
+
+/* ============ Build the data model ============ */
+let DATA=null, LAST=null;
+function targetFor(h){
+  for(const k in CONFIG.TARGETS) if(k!=='default' && h.toLowerCase().includes(k.toLowerCase())) return CONFIG.TARGETS[k];
+  return CONFIG.TARGETS.default;
+}
+function build(rows){
+  const head=rows[0].map(h=>h.trim()), body=rows.slice(1);
+  const iShow=head.findIndex(h=>/show|leaderboard/i.test(h));
+  let iName=head.findIndex(h=>/name/i.test(h)&&!/show/i.test(h)); if(iName<0) iName=1;
+  let iDate=head.findIndex(h=>/date/i.test(h)); if(iDate<0) iDate=2;
+  const cols=head.map((_,i)=>i).filter(i=>![0,iName,iDate,iShow].includes(i));
+  const labels=cols.map(i=>head[i].replace(/today'?s?/i,'').replace(/count/i,'').trim()||head[i]);
+  const targets=cols.map(i=>targetFor(head[i]));
+  const order=guessOrder(body,[0,iDate]);
+  const best=new Map();                       // name+date -> latest submission only
+  for(const r of body){
+    const name=(r[iName]||'').trim(), d=parseDT(r[iDate],order), ts=parseDT(r[0],order);
+    if(!name||!d) continue;
+    const counts=cols.map(i=>{const v=(r[i]||'').trim().replace(/,/g,''); return v===''?0:Math.floor(Number(v));});
+    if(counts.some(v=>!isFinite(v)||v<0)) continue;
+    const rec={name,key:d.key,counts,stamp:ts?ts.ms:0,show:iShow<0?true:!/^no/i.test((r[iShow]||'').trim())};
+    const k=name.toLowerCase()+'|'+d.key, old=best.get(k);
+    if(!old||rec.stamp>=old.stamp) best.set(k,rec);
+  }
+  const days=new Map(), members=new Map();
+  for(const rec of best.values()){
+    const mk=rec.name.toLowerCase();
+    if(!days.has(rec.key)) days.set(rec.key,new Map());
+    days.get(rec.key).set(mk,rec);
+    const m=members.get(mk);
+    if(!m||rec.stamp>=m.stamp) members.set(mk,{name:rec.name,show:rec.show,stamp:rec.stamp,last:m&&m.last>rec.key?m.last:rec.key});
+    else if(rec.key>m.last) m.last=rec.key;
+  }
+  return {days,members,labels,targets};
+}
+const complete=(mk,k)=>{const r=DATA.days.get(k)&&DATA.days.get(k).get(mk); return !!r&&r.counts.every((c,i)=>c>=DATA.targets[i]);};
+function streak(mk){
+  let k=todayKey(), n=0; if(!complete(mk,k)) k=addDays(k,-1);
+  while(complete(mk,k)){n++;k=addDays(k,-1);} return n;
+}
+function aggregate(from,to){
+  const out=new Map(); let nDays=0;
+  for(let k=from;k<=to;k=addDays(k,1)){
+    nDays++; const day=DATA.days.get(k); if(!day) continue;
+    for(const [mk,rec] of day){
+      const m=DATA.members.get(mk), o=out.get(mk)||{mk,name:m.name,show:m.show,counts:DATA.labels.map(()=>0),total:0};
+      rec.counts.forEach((c,i)=>{o.counts[i]+=c;o.total+=c;}); out.set(mk,o);
+    }
+  }
+  return {rows:[...out.values()],nDays};
+}
+
+/* ============ Rendering ============ */
+function render(){
+  if(!DATA) return;
+  const k=S.date, ws=weekStart(k), we=addDays(ws,6);
+  const [from,to]=S.mode==='daily'?[k,k]:[ws,we];
+  const cur=aggregate(from,to), dayAgg=aggregate(k,k), weekAgg=aggregate(ws,we);
+  const sum=a=>a.rows.reduce((s,r)=>s+r.total,0);
+  const disp=r=>r.show?r.name:t('anon');
+  const all=cur.rows.sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  const q=S.q.trim().toLowerCase();
+  let shown=q?all.filter(r=>r.show&&r.name.toLowerCase().includes(q)):all.slice(0,10);
+  const me=S.me.toLowerCase(), meRow=all.find(r=>r.mk===me);
+  if(!q&&meRow&&!shown.includes(meRow)) shown=shown.concat(meRow);
+  const perDay=DATA.targets.reduce((a,b)=>a+b,0), expected=perDay*cur.nDays||1;
+  const label=S.mode==='daily'?niceDate(k):niceDate(ws)+' – '+niceDate(we);
+  const total=sum(cur);
+  LAST={label,total,top:all.slice(0,10).map(r=>({disp:disp(r),total:r.total}))};
+
+  $('stats').innerHTML=[[t('dayTotal'),sum(dayAgg)],[t('weekTotal'),sum(weekAgg)],[t('active'),cur.rows.length]]
+    .map(([l,v])=>`<div class="stat"><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+  const banner=$('banner');
+  banner.hidden=!(me&&k===todayKey()&&complete(me,k)); banner.textContent=t('mash');
+
+  $('list').innerHTML=shown.length?shown.map(r=>{
+    const rank=all.indexOf(r)+1, medal=['🥇','🥈','🥉'][rank-1]||rank;
+    const pct=Math.min(100,r.total/expected*100), done=S.mode==='daily'&&complete(r.mk,k);
+    const st=S.mode==='daily'?streak(r.mk):0;
+    const parts=DATA.labels.length>1?DATA.labels.map((l,i)=>esc(l)+' '+fmt(r.counts[i])).join(' · '):'';
+    const you=r.mk===me?` <span class="sub">(${t('you')})</span>`:'';
+    return `<li class="${r.mk===me?'me':''}"><div class="rk">${medal}</div><div><div class="nm">${esc(r.show||r.mk===me?r.name:t('anon'))}${you}${done?' ✓':''}${st>1?' 🔥'+st:''}</div>${parts?`<div class="sub">${parts}</div>`:''}<div class="pb"><i style="width:${pct}%"></i></div></div><div class="tot">${fmt(r.total)}</div></li>`;
+  }).join(''):`<li><div></div><div class="msg">${esc(t('none'))}</div><div></div></li>`;
+
+  // inactive members
+  const limit=addDays(todayKey(),-CONFIG.INACTIVE_DAYS);
+  const idle=[...DATA.members.values()].filter(m=>m.show&&m.last<=limit).sort((a,b)=>a.last.localeCompare(b.last));
+  const inact=$('inact'); inact.hidden=!idle.length;
+  inact.innerHTML=`<summary>${esc(t('inactive').replace('{n}',CONFIG.INACTIVE_DAYS))} (${idle.length})</summary>`+
+    idle.map(m=>`<div class="sub">${esc(m.name)} · ${esc(niceDate(m.last))}</div>`).join('');
+
+  // me selector (names that opted in to be shown)
+  const sel=$('me'), names=[...DATA.members.values()].filter(m=>m.show).map(m=>m.name).sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML=`<option value="">${esc(t('me'))}</option>`+names.map(n=>`<option ${n.toLowerCase()===me?'selected':''}>${esc(n)}</option>`).join('');
+  $('dt').value=k;
+}
+
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  $('title').textContent=CONFIG.GROUP_NAME; document.title=CONFIG.GROUP_NAME;
+  $('lang').textContent=S.lang==='en'?'മലയാളം':'English';
+  $('mD').textContent=t('daily'); $('mW').textContent=t('weekly'); $('today').textContent=t('today');
+  $('q').placeholder=t('search'); $('shWa').textContent=t('wa'); $('shCopy').textContent=t('copy'); $('shImg').textContent=t('img');
+  $('mD').className=S.mode==='daily'?'on':''; $('mW').className=S.mode==='weekly'?'on':'';
+  render();
+}
+
+/* ============ Sharing ============ */
+function shareText(){
+  const medals=['🥇','🥈','🥉'];
+  return `*${CONFIG.GROUP_NAME}* – ${S.mode==='daily'?t('daily'):t('weekly')}\n📅 ${LAST.label}\n\n`+
+    LAST.top.map((r,i)=>`${medals[i]||(i+1)+'.'} ${r.disp} – ${fmt(r.total)}`).join('\n')+
+    `\n\n👥 ${t('groupTotal')}: ${fmt(LAST.total)}`;
+}
+function copyText(txt){
+  if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(txt);
+  const a=document.createElement('textarea'); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+  return Promise.resolve();
+}
+function roundRect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+function fit(x,s,max){while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';return s;}
+async function shareImage(){
+  await Promise.all(['700 30px Amiri','600 30px "Noto Sans Malayalam"','600 30px Inter'].map(f=>document.fonts.load(f).catch(()=>{})));
+  const W=1080, rows=Math.max(LAST.top.length,1), H=380+rows*84+120;
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#4f46e5'); g.addColorStop(1,'#7c3aed'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.textAlign='center'; x.fillStyle='#fff';
+  x.font='700 56px Amiri,serif'; x.fillText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',W/2,95);
+  x.font='700 54px "Noto Sans Malayalam",Inter,sans-serif'; x.fillText(fit(x,CONFIG.GROUP_NAME,W-120),W/2,175);
+  x.font='600 34px Inter,"Noto Sans Malayalam",sans-serif'; x.fillText((S.mode==='daily'?t('daily'):t('weekly'))+' · '+LAST.label,W/2,228);
+  x.fillStyle='#fff'; roundRect(x,40,270,W-80,H-310,32); x.fill();
+  x.font='600 36px Inter,"Noto Sans Malayalam",sans-serif';
+  if(!LAST.top.length){x.fillStyle='#6b7280';x.textAlign='center';x.fillText(t('none'),W/2,360);}
+  LAST.top.forEach((r,i)=>{
+    const y=350+i*84; x.fillStyle='#4f46e5'; x.textAlign='left'; x.fillText(String(i+1),90,y);
+    x.fillStyle='#111827'; x.fillText(fit(x,r.disp,620),160,y);
+    x.textAlign='right'; x.fillStyle='#4f46e5'; x.fillText(fmt(r.total),W-90,y);
+    x.fillStyle='#e5e7eb'; x.fillRect(80,y+24,W-160,2);
+  });
+  x.textAlign='center'; x.fillStyle='#111827'; x.font='700 40px Inter,"Noto Sans Malayalam",sans-serif';
+  x.fillText('👥 '+t('groupTotal')+': '+fmt(LAST.total),W/2,H-60);
+  c.toBlob(async b=>{
+    const file=new File([b],'leaderboard.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{await navigator.share({files:[file],text:CONFIG.GROUP_NAME});return;}catch(e){if(e.name==='AbortError')return;} }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='leaderboard.png'; a.click();
+  });
+}
+
+/* ============ Loading ============ */
+async function load(){
+  try{
+    const u=new URL(CONFIG.CSV_URL); u.searchParams.set('_',Date.now());
+    const res=await fetch(u,{cache:'no-store'}); if(!res.ok) throw new Error(res.status);
+    const rows=parseCSV(await res.text()); if(!rows.length) throw new Error('empty');
+    DATA=build(rows);
+    $('upd').textContent=t('upd')+': '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    render();
+  }catch(e){
+    if(!DATA) $('list').innerHTML=`<li><div></div><div class="msg">${esc(t('err'))}<br><button class="btn" id="retry">${esc(t('retry'))}</button></div><div></div></li>`;
+    const b=$('retry'); if(b) b.onclick=()=>{$('list').innerHTML=`<li><div></div><div class="msg">${esc(t('loading'))}</div><div></div></li>`;load();};
+  }
+}
+
+/* ============ Events ============ */
+S.date=todayKey();
+$('lang').onclick=()=>{S.lang=S.lang==='en'?'ml':'en';localStorage.setItem('dc_lang',S.lang);applyLang();};
+$('theme').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('dc_theme',n);};
+$('mD').onclick=()=>{S.mode='daily';applyLang();};
+$('mW').onclick=()=>{S.mode='weekly';applyLang();};
+$('prev').onclick=()=>{S.date=addDays(S.date,S.mode==='daily'?-1:-7);render();};
+$('next').onclick=()=>{S.date=addDays(S.date,S.mode==='daily'?1:7);render();};
+$('today').onclick=()=>{S.date=todayKey();render();};
+$('dt').onchange=e=>{if(e.target.value){S.date=e.target.value;render();}};
+$('q').oninput=e=>{S.q=e.target.value;render();};
+$('me').onchange=e=>{S.me=e.target.value;localStorage.setItem('dc_me',S.me);render();};
+$('shWa').onclick=()=>{if(LAST)window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');};
+$('shCopy').onclick=()=>{if(LAST)copyText(shareText()).then(()=>{const b=$('shCopy'),o=b.textContent;b.textContent=t('copied');setTimeout(()=>b.textContent=o,1500);});};
+$('shImg').onclick=()=>{if(LAST)shareImage();};
+
+applyLang();
+$('list').innerHTML=`<li><div></div><div class="msg">${esc(t('loading'))}</div><div></div></li>`;
+load();
+setInterval(load,CONFIG.REFRESH_MINUTES*60000);
+</script>
+</body>
+</html>
