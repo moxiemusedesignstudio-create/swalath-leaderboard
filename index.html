@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swalath Leaderboard</title>
+  <title>Swalath Updates</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
@@ -15,6 +15,7 @@
       --text: #0f172a;
       --text-muted: #475569;
       --primary: #0f766e;
+      --primary-soft: #f0fdfa;
       --primary-text: #ffffff;
       --border: #e2e8f0;
       --success: #059669;
@@ -31,6 +32,7 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #14b8a6;
+      --primary-soft: #134e4a;
       --primary-text: #042f2e;
       --border: #334155;
       --success: #34d399;
@@ -45,16 +47,25 @@
       font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       padding-bottom: 2.5rem;
     }
 
-    .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
+    .arabic {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
 
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 1rem;
+      padding: 0.95rem 1rem;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -67,10 +78,18 @@
       align-items: center;
       max-width: 640px;
       margin: 0 auto;
+      gap: 0.5rem;
     }
 
-    h1 { font-size: 1.2rem; font-weight: 700; }
-    .controls { display: flex; gap: 0.4rem; }
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.4rem;
+    }
 
     button, input {
       font-family: inherit;
@@ -82,58 +101,120 @@
       padding: 0.45rem 0.75rem;
     }
 
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { background: var(--surface-alt); }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-
-    .totals-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin: 1rem 0;
+    button {
+      cursor: pointer;
+      font-weight: 600;
     }
 
-    .stat-card {
+    button:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .hadith-banner {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
       border-radius: var(--radius);
-      padding: 0.9rem;
-      text-align: center;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
       box-shadow: var(--shadow);
+      text-align: center;
     }
 
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
+    .hadith-narrator {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
 
-    .date-panel {
+    .hadith-arabic {
+      font-size: 1.45rem;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .hadith-meaning {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+    }
+
+    .top-summary {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      align-items: stretch;
+    }
+
+    .stat-card, .date-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .stat-card {
+      text-align: center;
+    }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-alt);
-      padding: 0.25rem;
-      border-radius: 10px;
+    .stat-label, .date-card label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-card input {
+      width: 100%;
+    }
+
+    .list-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .member-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
       border: 1px solid var(--border);
-      margin-bottom: 1rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
     }
 
-    .tab-btn { border: none; background: transparent; padding: 0.55rem; border-radius: 8px; color: var(--text-muted); }
-    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
-
-    .lb-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
 
     .lb-card {
       background: var(--surface);
@@ -143,20 +224,45 @@
       box-shadow: var(--shadow);
     }
 
-    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .rank-name { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1rem; }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .rank-name {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
 
     .rank-badge {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
     }
+
     .rank-1 { background: #fef08a; color: #854d0e; border-color: #eab308; }
     .rank-2 { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
     .rank-3 { background: #fed7aa; color: #9a3412; border-color: #f97316; }
 
-    .total-pill { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .total-pill {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
 
     .badge-done {
       display: inline-block;
@@ -176,7 +282,13 @@
       border-radius: 999px;
       overflow: hidden;
     }
-    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
 
     .state-box {
       text-align: center;
@@ -187,7 +299,18 @@
       color: var(--text-muted);
     }
 
-    .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
+    .meta-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 500px) {
+      .top-summary {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 
@@ -195,7 +318,7 @@
 
 <header>
   <div class="header-row">
-    <h1 id="app-title">Swalath Updates</h1>
+    <h1 id="app-title">VP Family Swalath Updates</h1>
     <div class="controls">
       <button id="lang-toggle" type="button">മലയാളം</button>
       <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
@@ -205,25 +328,28 @@
 </header>
 
 <main class="container">
-  <section class="totals-grid">
+  <section class="hadith-banner" aria-label="Hadith Banner">
+    <div class="hadith-narrator">قال رسول الله ﷺ:</div>
+    <div class="hadith-arabic arabic" lang="ar">مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا</div>
+    <div class="hadith-meaning">
+      അർത്ഥം: "ആരെങ്കിലും എന്റെ മേൽ ഒരു പ്രാവശ്യം സ്വലാത്ത് ചൊല്ലിയാൽ അല്ലാഹു അവന്റെ മേൽ പത്ത് അനുഗ്രഹങ്ങൾ വർഷിക്കും."
+    </div>
+  </section>
+
+  <section class="top-summary">
     <div class="stat-card">
       <div class="stat-label" id="lbl-daily-total">Daily Group Total</div>
       <div class="stat-value" id="val-daily-total">0</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-label" id="lbl-weekly-total">Weekly Group Total</div>
-      <div class="stat-value" id="val-weekly-total">0</div>
+    <div class="date-card">
+      <label for="date-picker" id="lbl-date">Select Date</label>
+      <input type="date" id="date-picker" />
     </div>
   </section>
 
-  <section class="date-panel">
-    <label for="date-picker" id="lbl-date">Select Date</label>
-    <input type="date" id="date-picker" />
-  </section>
-
-  <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tab-daily" role="tab">Daily Top 10</button>
-    <button class="tab-btn" id="tab-weekly" role="tab">Weekly Top 10</button>
+  <div class="list-heading">
+    <span id="lbl-list-title">All Submissions for the Day</span>
+    <span class="member-count" id="val-member-count">0</span>
   </div>
 
   <section id="leaderboard-container" aria-live="polite"></section>
@@ -235,11 +361,10 @@
 
 <script>
 const CONFIG = {
-  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv",
-  GROUP_NAME: "Swalath Updates",
+  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv", //[span_1](start_span)[span_1](end_span)
+  GROUP_NAME: "Swalath Updates", //[span_2](start_span)[span_2](end_span)
   DAILY_TARGET: 100,
-  COUNT_COLUMN_NAME: "Today's Swalath Count",
-  WEEK_START: "monday",
+  COUNT_COLUMN_NAME: "Today's Swalath Count", //[span_3](start_span)[span_3](end_span)
   REFRESH_MINUTES: 5,
   DEFAULT_LANGUAGE: "en"
 };
@@ -247,13 +372,11 @@ const CONFIG = {
 const TRANSLATIONS = {
   en: {
     dailyTotal: "Daily Group Total",
-    weeklyTotal: "Weekly Group Total",
     selectDate: "Select Date",
-    tabDaily: "Daily Top 10",
-    tabWeekly: "Weekly Top 10",
-    loading: "Loading leaderboard...",
-    emptyDaily: "No submissions found for this date.",
-    emptyWeekly: "No submissions found for this week.",
+    listTitle: "All Submissions for the Day",
+    participants: "Participants",
+    loading: "Loading submissions...",
+    emptyDay: "No submissions found for this date.",
     errorFetch: "Could not load data. Please try again.",
     retry: "Retry",
     anonymous: "Anonymous",
@@ -262,13 +385,11 @@ const TRANSLATIONS = {
   },
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ സ്വലാത്ത്",
-    weeklyTotal: "ഈ ആഴ്ചയിലെ ആകെ",
     selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
-    tabDaily: "ദിവസേന ടോപ്പ് 10",
-    tabWeekly: "ആഴ്ചയിലെ ടോപ്പ് 10",
+    listTitle: "അന്നത്തെ എല്ലാ കണക്കുകളും",
+    participants: "പങ്കെടുത്തവർ",
     loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
-    emptyDaily: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
-    emptyWeekly: "ഈ ആഴ്ചയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    emptyDay: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
     errorFetch: "വിവരങ്ങൾ ലഭ്യമായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     retry: "വീണ്ടും ശ്രമിക്കുക",
     anonymous: "അജ്ഞാതൻ (Anonymous)",
@@ -278,9 +399,8 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_lang_v2") || CONFIG.DEFAULT_LANGUAGE,
+  lang: localStorage.getItem("swalath_lang") || CONFIG.DEFAULT_LANGUAGE,
   theme: localStorage.getItem("swalath_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-  activeTab: "daily",
   selectedDate: getTodayKolkata(),
   records: [],
   loading: true,
@@ -327,18 +447,6 @@ function parseTimestampMs(rawTs) {
     return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
   }
   return 0;
-}
-
-function getWeekBounds(isoDate) {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  const dayOfWeek = dt.getUTCDay();
-  const startOffset = CONFIG.WEEK_START === "sunday" ? dayOfWeek : (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
-  const startDt = new Date(dt);
-  startDt.setUTCDate(dt.getUTCDate() - startOffset);
-  const endDt = new Date(startDt);
-  endDt.setUTCDate(startDt.getUTCDate() + 6);
-  return { start: startDt.toISOString().slice(0, 10), end: endDt.toISOString().slice(0, 10) };
 }
 
 function parseCSV(text) {
@@ -414,10 +522,8 @@ function render() {
   document.getElementById("app-title").textContent = CONFIG.GROUP_NAME;
   document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
   document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
-  document.getElementById("lbl-weekly-total").textContent = t("weeklyTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
-  document.getElementById("tab-daily").textContent = t("tabDaily");
-  document.getElementById("tab-weekly").textContent = t("tabWeekly");
+  document.getElementById("lbl-list-title").textContent = t("listTitle");
 
   const container = document.getElementById("leaderboard-container");
 
@@ -434,35 +540,20 @@ function render() {
 
   const dayRecs = state.records.filter(r => r.date === state.selectedDate);
   const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
-  const dailySorted = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
-
-  const { start, end } = getWeekBounds(state.selectedDate);
-  const weekRecs = state.records.filter(r => r.date >= start && r.date <= end);
-  const weeklyTotal = weekRecs.reduce((s, r) => s + r.total, 0);
-  const weekMap = new Map();
-  for (const r of weekRecs) {
-    if (!weekMap.has(r.name)) weekMap.set(r.name, { name: r.name, total: 0, isPublic: r.isPublic });
-    const item = weekMap.get(r.name);
-    item.total += r.total;
-    item.isPublic = r.isPublic;
-  }
-  const weeklySorted = Array.from(weekMap.values()).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const sortedEntries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
-  document.getElementById("val-weekly-total").textContent = weeklyTotal.toLocaleString();
+  document.getElementById("val-member-count").textContent = `${sortedEntries.length} ${t("participants")}`;
 
-  const entries = (state.activeTab === "daily" ? dailySorted : weeklySorted).slice(0, 10);
-  const target = state.activeTab === "daily" ? CONFIG.DAILY_TARGET : CONFIG.DAILY_TARGET * 7;
-
-  if (entries.length === 0) {
-    container.innerHTML = `<div class="state-box">${escapeHtml(state.activeTab === "daily" ? t("emptyDaily") : t("emptyWeekly"))}</div>`;
+  if (sortedEntries.length === 0) {
+    container.innerHTML = `<div class="state-box">${escapeHtml(t("emptyDay"))}</div>`;
   } else {
-    container.innerHTML = `<div class="lb-list">${entries.map((item, idx) => {
+    container.innerHTML = `<div class="lb-list">${sortedEntries.map((item, idx) => {
       const rank = idx + 1;
       const rankClass = rank <= 3 ? `rank-${rank}` : "";
       const displayName = item.isPublic ? item.name : t("anonymous");
-      const pct = Math.min(100, Math.round((item.total / (target || 1)) * 100));
-      const done = item.total >= target;
+      const pct = Math.min(100, Math.round((item.total / (CONFIG.DAILY_TARGET || 1)) * 100));
+      const done = item.total >= CONFIG.DAILY_TARGET;
 
       return `
         <article class="lb-card">
@@ -510,25 +601,16 @@ async function fetchSheetData() {
 function init() {
   const dateInput = document.getElementById("date-picker");
   dateInput.value = state.selectedDate;
-  dateInput.addEventListener("change", (e) => { if (e.target.value) { state.selectedDate = e.target.value; render(); } });
-
-  document.getElementById("tab-daily").addEventListener("click", () => {
-    state.activeTab = "daily";
-    document.getElementById("tab-daily").classList.add("active");
-    document.getElementById("tab-weekly").classList.remove("active");
-    render();
-  });
-
-  document.getElementById("tab-weekly").addEventListener("click", () => {
-    state.activeTab = "weekly";
-    document.getElementById("tab-weekly").classList.add("active");
-    document.getElementById("tab-daily").classList.remove("active");
-    render();
+  dateInput.addEventListener("change", (e) => {
+    if (e.target.value) {
+      state.selectedDate = e.target.value;
+      render();
+    }
   });
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_lang_v2", state.lang);
+    localStorage.setItem("swalath_lang", state.lang);
     render();
   });
 
