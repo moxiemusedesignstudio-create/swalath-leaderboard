@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swalath Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-text: #ffffff;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #dc2626;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-text: #042f2e;
+      --border: #334155;
+      --success: #34d399;
+      --success-bg: #064e3b;
+      --danger: #f87171;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 2.5rem;
+    }
+
+    .arabic { font-family: 'Amiri', serif; direction: rtl; }
+    .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .bismillah { font-size: 1.55rem; color: var(--primary); margin-bottom: 0.1rem; }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h1 { font-size: 1.2rem; font-weight: 700; }
+    .controls { display: flex; gap: 0.4rem; }
+
+    button, input {
+      font-family: inherit;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.45rem 0.75rem;
+    }
+
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .totals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
+
+    .date-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn { border: none; background: transparent; padding: 0.55rem; border-radius: 8px; color: var(--text-muted); }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+
+    .lb-list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .lb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .rank-name { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1rem; }
+
+    .rank-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; border-color: #eab308; }
+    .rank-2 { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+    .rank-3 { background: #fed7aa; color: #9a3412; border-color: #f97316; }
+
+    .total-pill { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+
+    .badge-done {
+      display: inline-block;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .progress-wrap {
+      margin-top: 0.6rem;
+      background: var(--surface-alt);
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+
+    .state-box {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="bismillah arabic" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="header-row">
+    <h1 id="app-title">Swalath Updates</h1>
+    <div class="controls">
+      <button id="lang-toggle" type="button">English</button>
+      <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
+      <button id="refresh-btn" type="button" aria-label="Refresh">↻</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="totals-grid">
+    <div class="stat-card">
+      <div class="stat-label" id="lbl-daily-total">ഇന്നത്തെ ആകെ സ്വലാത്ത്</div>
+      <div class="stat-value" id="val-daily-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="lbl-weekly-total">ഈ ആഴ്ചയിലെ ആകെ</div>
+      <div class="stat-value" id="val-weekly-total">0</div>
+    </div>
+  </section>
+
+  <section class="date-panel">
+    <label for="date-picker" id="lbl-date">തീയതി തിരഞ്ഞെടുക്കുക</label>
+    <input type="date" id="date-picker" />
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tab-daily" role="tab">ദിവസേന ടോപ്പ് 10</button>
+    <button class="tab-btn" id="tab-weekly" role="tab">ആഴ്ചയിലെ ടോപ്പ് 10</button>
+  </div>
+
+  <section id="leaderboard-container" aria-live="polite"></section>
+
+  <footer class="meta-footer">
+    <span id="last-updated"></span>
+  </footer>
+</main>
+
+<script>
+const CONFIG = {
+  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv",
+  GROUP_NAME: "Swalath Updates",
+  DAILY_TARGET: 100,
+  COUNT_COLUMN_NAME: "Today's Swalath Count",
+  WEEK_START: "monday",
+  REFRESH_MINUTES: 5,
+  DEFAULT_LANGUAGE: "ml"
+};
+
+const TRANSLATIONS = {
+  en: {
+    dailyTotal: "Daily Group Total",
+    weeklyTotal: "Weekly Group Total",
+    selectDate: "Select Date",
+    tabDaily: "Daily Top 10",
+    tabWeekly: "Weekly Top 10",
+    loading: "Loading leaderboard...",
+    emptyDaily: "No submissions found for this date.",
+    emptyWeekly: "No submissions found for this week.",
+    errorFetch: "Could not load data. Please try again.",
+    retry: "Retry",
+    anonymous: "Anonymous",
+    targetDone: "Target Completed",
+    lastUpdated: "Last updated:"
+  },
+  ml: {
+    dailyTotal: "ഇന്നത്തെ ആകെ സ്വലാത്ത്",
+    weeklyTotal: "ഈ ആഴ്ചയിലെ ആകെ",
+    selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
+    tabDaily: "ദിവസേന ടോപ്പ് 10",
+    tabWeekly: "ആഴ്ചയിലെ ടോപ്പ് 10",
+    loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
+    emptyDaily: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    emptyWeekly: "ഈ ആഴ്ചയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    errorFetch: "വിവരങ്ങൾ ലഭ്യമായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    retry: "വീണ്ടും ശ്രമിക്കുക",
+    anonymous: "അജ്ഞാതൻ (Anonymous)",
+    targetDone: "ലക്ഷ്യം പൂർത്തിയായി",
+    lastUpdated: "അവസാനം പുതുക്കിയത്:"
+  }
+};
+
+let state = {
+  lang: localStorage.getItem("swalath_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  activeTab: "daily",
+  selectedDate: getTodayKolkata(),
+  records: [],
+  loading: true,
+  error: null,
+  lastUpdated: null
+};
+
+function getTodayKolkata() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function normalizeDateString(raw) {
+  if (!raw) return null;
+  const clean = String(raw).trim().split(" ")[0];
+  let m = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (m) return buildValidIsoDate(Number(m[1]), Number(m[2]), Number(m[3]));
+  m = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (m) {
+    const p1 = Number(m[1]), p2 = Number(m[2]), year = Number(m[3]);
+    if (p2 > 12 && p1 <= 12) return buildValidIsoDate(year, p1, p2);
+    return buildValidIsoDate(year, p2, p1);
+  }
+  return null;
+}
+
+function buildValidIsoDate(y, m, d) {
+  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function parseTimestampMs(rawTs) {
+  if (!rawTs) return 0;
+  const str = String(rawTs).trim();
+  const parsed = Date.parse(str);
+  if (!Number.isNaN(parsed)) return parsed;
+  const m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+  }
+  return 0;
+}
+
+function getWeekBounds(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayOfWeek = dt.getUTCDay();
+  const startOffset = CONFIG.WEEK_START === "sunday" ? dayOfWeek : (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+  const startDt = new Date(dt);
+  startDt.setUTCDate(dt.getUTCDate() - startOffset);
+  const endDt = new Date(startDt);
+  endDt.setUTCDate(startDt.getUTCDate() + 6);
+  return { start: startDt.toISOString().slice(0, 10), end: endDt.toISOString().slice(0, 10) };
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { field += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { field += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\r" && next === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; }
+      else if (ch === "\n" || ch === "\r") { row.push(field); rows.push(row); row = []; field = ""; }
+      else { field += ch; }
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function processSheetRows(rawRows) {
+  if (!rawRows || rawRows.length < 2) return [];
+  const headers = rawRows[0].map(h => h.trim().toLowerCase());
+  const idxTimestamp = headers.findIndex(h => h.includes("timestamp"));
+  const idxName = headers.findIndex(h => h === "name" || h.includes("name"));
+  const idxDate = headers.findIndex(h => h.includes("date"));
+  const idxShow = headers.findIndex(h => h.includes("show"));
+  let idxCount = headers.findIndex(h => h.includes(CONFIG.COUNT_COLUMN_NAME.toLowerCase()) || h.includes("swalath") || h.includes("count"));
+  if (idxCount === -1) idxCount = 3;
+
+  const latestByKey = new Map();
+
+  for (let r = 1; r < rawRows.length; r++) {
+    const cols = rawRows[r];
+    if (!cols || cols.length < 4) continue;
+    const rawName = (cols[idxName !== -1 ? idxName : 1] || "").trim();
+    if (!rawName) continue;
+    const isoDate = normalizeDateString(cols[idxDate !== -1 ? idxDate : 2]);
+    if (!isoDate) continue;
+
+    const rawVal = (cols[idxCount] || "").trim();
+    if (rawVal === "" || Number.isNaN(Number(rawVal))) continue;
+    const num = Number(rawVal);
+    if (num < 0 || !Number.isFinite(num)) continue;
+
+    const tsMs = parseTimestampMs(cols[idxTimestamp !== -1 ? idxTimestamp : 0]);
+    const showRaw = (cols[idxShow !== -1 ? idxShow : cols.length - 1] || "yes").trim().toLowerCase();
+    const isPublic = showRaw !== "no" && showRaw !== "false" && showRaw !== "0";
+
+    const dedupeKey = `${rawName.toLowerCase()}__${isoDate}`;
+    const existing = latestByKey.get(dedupeKey);
+    if (!existing || tsMs >= existing.tsMs) {
+      latestByKey.set(dedupeKey, { name: rawName, date: isoDate, total: Math.floor(num), isPublic, tsMs });
+    }
+  }
+  return Array.from(latestByKey.values());
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function t(key) {
+  return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.en[key] || key;
+}
+
+function render() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.lang = state.lang;
+  document.getElementById("app-title").textContent = CONFIG.GROUP_NAME;
+  document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
+  document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
+  document.getElementById("lbl-weekly-total").textContent = t("weeklyTotal");
+  document.getElementById("lbl-date").textContent = t("selectDate");
+  document.getElementById("tab-daily").textContent = t("tabDaily");
+  document.getElementById("tab-weekly").textContent = t("tabWeekly");
+
+  const container = document.getElementById("leaderboard-container");
+
+  if (state.loading) {
+    container.innerHTML = `<div class="state-box">${escapeHtml(t("loading"))}</div>`;
+    return;
+  }
+
+  if (state.error) {
+    container.innerHTML = `<div class="state-box"><p style="margin-bottom:0.75rem;color:var(--danger);font-weight:600;">${escapeHtml(t("errorFetch"))}</p><button class="btn-primary" id="retry-btn" type="button">${escapeHtml(t("retry"))}</button></div>`;
+    document.getElementById("retry-btn").addEventListener("click", fetchSheetData);
+    return;
+  }
+
+  // Daily calculation
+  const dayRecs = state.records.filter(r => r.date === state.selectedDate);
+  const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
+  const dailySorted = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+  // Weekly calculation
+  const { start, end } = getWeekBounds(state.selectedDate);
+  const weekRecs = state.records.filter(r => r.date >= start && r.date <= end);
+  const weeklyTotal = weekRecs.reduce((s, r) => s + r.total, 0);
+  const weekMap = new Map();
+  for (const r of weekRecs) {
+    if (!weekMap.has(r.name)) weekMap.set(r.name, { name: r.name, total: 0, isPublic: r.isPublic });
+    const item = weekMap.get(r.name);
+    item.total += r.total;
+    item.isPublic = r.isPublic;
+  }
+  const weeklySorted = Array.from(weekMap.values()).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+  document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
+  document.getElementById("val-weekly-total").textContent = weeklyTotal.toLocaleString();
+
+  const entries = (state.activeTab === "daily" ? dailySorted : weeklySorted).slice(0, 10);
+  const target = state.activeTab === "daily" ? CONFIG.DAILY_TARGET : CONFIG.DAILY_TARGET * 7;
+
+  if (entries.length === 0) {
+    container.innerHTML = `<div class="state-box">${escapeHtml(state.activeTab === "daily" ? t("emptyDaily") : t("emptyWeekly"))}</div>`;
+  } else {
+    container.innerHTML = `<div class="lb-list">${entries.map((item, idx) => {
+      const rank = idx + 1;
+      const rankClass = rank <= 3 ? `rank-${rank}` : "";
+      const displayName = item.isPublic ? item.name : t("anonymous");
+      const pct = Math.min(100, Math.round((item.total / (target || 1)) * 100));
+      const done = item.total >= target;
+
+      return `
+        <article class="lb-card">
+          <div class="lb-top">
+            <div class="rank-name">
+              <span class="rank-badge ${rankClass}">${rank}</span>
+              <span>${escapeHtml(displayName)}</span>
+            </div>
+            <div class="total-pill">${item.total.toLocaleString()}</div>
+          </div>
+          ${done ? `<span class="badge-done">✓ ${escapeHtml(t("targetDone"))}</span>` : ""}
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+        </article>`;
+    }).join("")}</div>`;
+  }
+
+  if (state.lastUpdated) {
+    document.getElementById("last-updated").textContent = `${t("lastUpdated")} ${state.lastUpdated}`;
+  }
+}
+
+async function fetchSheetData() {
+  state.loading = state.records.length === 0;
+  state.error = null;
+  render();
+  try {
+    const sep = CONFIG.CSV_URL.includes("?") ? "&" : "?";
+    const res = await fetch(`${CONFIG.CSV_URL}${sep}_cb=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.records = processSheetRows(parseCSV(await res.text()));
+    state.loading = false;
+    state.lastUpdated = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    }).format(new Date());
+    render();
+  } catch (err) {
+    state.loading = false;
+    state.error = err.message;
+    render();
+  }
+}
+
+function init() {
+  const dateInput = document.getElementById("date-picker");
+  dateInput.value = state.selectedDate;
+  dateInput.addEventListener("change", (e) => { if (e.target.value) { state.selectedDate = e.target.value; render(); } });
+
+  document.getElementById("tab-daily").addEventListener("click", () => {
+    state.activeTab = "daily";
+    document.getElementById("tab-daily").classList.add("active");
+    document.getElementById("tab-weekly").classList.remove("active");
+    render();
+  });
+
+  document.getElementById("tab-weekly").addEventListener("click", () => {
+    state.activeTab = "weekly";
+    document.getElementById("tab-weekly").classList.add("active");
+    document.getElementById("tab-daily").classList.remove("active");
+    render();
+  });
+
+  document.getElementById("lang-toggle").addEventListener("click", () => {
+    state.lang = state.lang === "en" ? "ml" : "en";
+    localStorage.setItem("swalath_lang", state.lang);
+    render();
+  });
+
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("swalath_theme", state.theme);
+    render();
+  });
+
+  document.getElementById("refresh-btn").addEventListener("click", fetchSheetData);
+
+  fetchSheetData();
+  setInterval(fetchSheetData, Math.max(1, CONFIG.REFRESH_MINUTES) * 60 * 1000);
+}
+
+init();
+</script>
+</body>
+</html>
