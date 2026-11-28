@@ -65,7 +65,7 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.95rem 1rem;
+      padding: 0.9rem 1rem;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -81,15 +81,8 @@
       gap: 0.5rem;
     }
 
-    h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .controls {
-      display: flex;
-      gap: 0.4rem;
-    }
+    h1 { font-size: 1.2rem; font-weight: 700; }
+    .controls { display: flex; gap: 0.4rem; }
 
     button, input {
       font-family: inherit;
@@ -101,63 +94,53 @@
       padding: 0.45rem 0.75rem;
     }
 
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 
-    button:hover {
-      background: var(--surface-alt);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-text);
-      border-color: var(--primary);
-    }
-
+    /* Hadith Banner */
     .hadith-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--primary);
       border-radius: var(--radius);
-      padding: 1rem 1.1rem;
+      padding: 1.1rem 1rem;
       margin-bottom: 1rem;
-      box-shadow: var(--shadow);
       text-align: center;
+      box-shadow: var(--shadow);
     }
 
-    .hadith-narrator {
-      font-size: 0.85rem;
-      font-weight: 600;
+    .hadith-intro {
+      font-size: 1.1rem;
+      font-weight: 700;
       color: var(--primary);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
     }
 
     .hadith-arabic {
-      font-size: 1.45rem;
-      line-height: 1.9;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.85;
       color: var(--text);
-      margin-bottom: 0.5rem;
+      margin: 0.2rem 0 0.6rem;
     }
 
     .hadith-meaning {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      background: var(--surface-alt);
-      padding: 0.55rem 0.75rem;
-      border-radius: 10px;
+      font-weight: 500;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.6rem;
     }
 
-    .top-summary {
+    .top-bar {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1fr 1fr;
       gap: 0.75rem;
       margin-bottom: 1rem;
       align-items: stretch;
     }
 
-    .stat-card, .date-card {
+    .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -168,105 +151,49 @@
       justify-content: center;
     }
 
-    .stat-card {
-      text-align: center;
-    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.15rem; }
 
-    .stat-label, .date-card label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 0.25rem;
-    }
-
-    .stat-value {
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .date-card input {
-      width: 100%;
-    }
-
-    .list-heading {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.65rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .member-count {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
+    .date-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 0.15rem 0.6rem;
-      border-radius: 999px;
-    }
-
-    .lb-list {
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      justify-content: center;
+      gap: 0.35rem;
     }
+
+    .date-card label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .date-card input { width: 100%; }
+
+    .lb-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
     .lb-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 1rem;
       box-shadow: var(--shadow);
     }
 
-    .lb-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .rank-name {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-weight: 700;
-      font-size: 1rem;
-    }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .rank-name { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1rem; }
 
     .rank-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
     }
 
-    .rank-1 { background: #fef08a; color: #854d0e; border-color: #eab308; }
-    .rank-2 { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
-    .rank-3 { background: #fed7aa; color: #9a3412; border-color: #f97316; }
-
-    .total-pill {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
+    .total-pill { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
 
     .badge-done {
       display: inline-block;
-      margin-top: 0.4rem;
+      margin-top: 0.35rem;
       font-size: 0.72rem;
       font-weight: 600;
       padding: 0.15rem 0.55rem;
@@ -276,49 +203,31 @@
     }
 
     .progress-wrap {
-      margin-top: 0.6rem;
+      margin-top: 0.55rem;
       background: var(--surface-alt);
-      height: 7px;
+      height: 6px;
       border-radius: 999px;
       overflow: hidden;
     }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
 
     .state-box {
       text-align: center;
-      padding: 2.5rem 1rem;
+      padding: 2.25rem 1rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--text-muted);
     }
 
-    .meta-footer {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 1.5rem;
-    }
-
-    @media (max-width: 500px) {
-      .top-summary {
-        grid-template-columns: 1fr;
-      }
-    }
+    .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
   </style>
 </head>
-
 <body>
 
 <header>
   <div class="header-row">
-    <h1 id="app-title">VP Family Swalath Updates</h1>
+    <h1 id="app-title">Swalath Updates</h1>
     <div class="controls">
       <button id="lang-toggle" type="button">മലയാളം</button>
       <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
@@ -328,17 +237,17 @@
 </header>
 
 <main class="container">
-  <section class="hadith-banner" aria-label="Hadith Banner">
-    <div class="hadith-narrator">قال رسول الله ﷺ:</div>
+  <section class="hadith-banner" aria-label="Hadith">
+    <div class="hadith-intro arabic" lang="ar">قال رسول الله ﷺ:</div>
     <div class="hadith-arabic arabic" lang="ar">مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا</div>
-    <div class="hadith-meaning">
+    <div class="hadith-meaning" id="hadith-meaning">
       അർത്ഥം: "ആരെങ്കിലും എന്റെ മേൽ ഒരു പ്രാവശ്യം സ്വലാത്ത് ചൊല്ലിയാൽ അല്ലാഹു അവന്റെ മേൽ പത്ത് അനുഗ്രഹങ്ങൾ വർഷിക്കും."
     </div>
   </section>
 
-  <section class="top-summary">
+  <section class="top-bar">
     <div class="stat-card">
-      <div class="stat-label" id="lbl-daily-total">Daily Group Total</div>
+      <div class="stat-label" id="lbl-daily-total">Daily Total</div>
       <div class="stat-value" id="val-daily-total">0</div>
     </div>
     <div class="date-card">
@@ -346,11 +255,6 @@
       <input type="date" id="date-picker" />
     </div>
   </section>
-
-  <div class="list-heading">
-    <span id="lbl-list-title">All Submissions for the Day</span>
-    <span class="member-count" id="val-member-count">0</span>
-  </div>
 
   <section id="leaderboard-container" aria-live="polite"></section>
 
@@ -361,22 +265,20 @@
 
 <script>
 const CONFIG = {
-  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv", //[span_1](start_span)[span_1](end_span)
-  GROUP_NAME: "Swalath Updates", //[span_2](start_span)[span_2](end_span)
+  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv",
+  GROUP_NAME: "Swalath Updates",
   DAILY_TARGET: 100,
-  COUNT_COLUMN_NAME: "Today's Swalath Count", //[span_3](start_span)[span_3](end_span)
+  COUNT_COLUMN_NAME: "Today's Swalath Count",
   REFRESH_MINUTES: 5,
   DEFAULT_LANGUAGE: "en"
 };
 
 const TRANSLATIONS = {
   en: {
-    dailyTotal: "Daily Group Total",
+    dailyTotal: "Daily Total",
     selectDate: "Select Date",
-    listTitle: "All Submissions for the Day",
-    participants: "Participants",
     loading: "Loading submissions...",
-    emptyDay: "No submissions found for this date.",
+    emptyDaily: "No submissions found for this date.",
     errorFetch: "Could not load data. Please try again.",
     retry: "Retry",
     anonymous: "Anonymous",
@@ -386,10 +288,8 @@ const TRANSLATIONS = {
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ സ്വലാത്ത്",
     selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
-    listTitle: "അന്നത്തെ എല്ലാ കണക്കുകളും",
-    participants: "പങ്കെടുത്തവർ",
     loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
-    emptyDay: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    emptyDaily: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
     errorFetch: "വിവരങ്ങൾ ലഭ്യമായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     retry: "വീണ്ടും ശ്രമിക്കുക",
     anonymous: "അജ്ഞാതൻ (Anonymous)",
@@ -399,8 +299,8 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v2_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v2_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   selectedDate: getTodayKolkata(),
   records: [],
   loading: true,
@@ -523,7 +423,6 @@ function render() {
   document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
   document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
-  document.getElementById("lbl-list-title").textContent = t("listTitle");
 
   const container = document.getElementById("leaderboard-container");
 
@@ -538,19 +437,18 @@ function render() {
     return;
   }
 
+  // All submissions for selected date (no Top 10 cap)
   const dayRecs = state.records.filter(r => r.date === state.selectedDate);
   const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
-  const sortedEntries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const entries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
-  document.getElementById("val-member-count").textContent = `${sortedEntries.length} ${t("participants")}`;
 
-  if (sortedEntries.length === 0) {
-    container.innerHTML = `<div class="state-box">${escapeHtml(t("emptyDay"))}</div>`;
+  if (entries.length === 0) {
+    container.innerHTML = `<div class="state-box">${escapeHtml(t("emptyDaily"))}</div>`;
   } else {
-    container.innerHTML = `<div class="lb-list">${sortedEntries.map((item, idx) => {
+    container.innerHTML = `<div class="lb-list">${entries.map((item, idx) => {
       const rank = idx + 1;
-      const rankClass = rank <= 3 ? `rank-${rank}` : "";
       const displayName = item.isPublic ? item.name : t("anonymous");
       const pct = Math.min(100, Math.round((item.total / (CONFIG.DAILY_TARGET || 1)) * 100));
       const done = item.total >= CONFIG.DAILY_TARGET;
@@ -559,7 +457,7 @@ function render() {
         <article class="lb-card">
           <div class="lb-top">
             <div class="rank-name">
-              <span class="rank-badge ${rankClass}">${rank}</span>
+              <span class="rank-badge">${rank}</span>
               <span>${escapeHtml(displayName)}</span>
             </div>
             <div class="total-pill">${item.total.toLocaleString()}</div>
@@ -610,13 +508,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_lang", state.lang);
+    localStorage.setItem("swalath_v2_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_theme", state.theme);
+    localStorage.setItem("swalath_v2_theme", state.theme);
     render();
   });
 
