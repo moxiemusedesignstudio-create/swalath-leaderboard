@@ -164,7 +164,6 @@
 
     .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
-    /* Admin Share Bar */
     .share-bar {
       display: flex;
       flex-wrap: wrap;
@@ -252,7 +251,6 @@
 
     .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
 
-    /* Login Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -379,9 +377,7 @@ const TRANSLATIONS = {
     copied: "Copied!",
     login: "Login",
     logout: "Logout",
-    adminLoginTitle: "Admin Login",
     wrongPass: "Incorrect password",
-    cancel: "Cancel",
     dailyLabel: "Daily"
   },
   ml: {
@@ -399,16 +395,14 @@ const TRANSLATIONS = {
     copied: "കോപ്പി ചെയ്തു!",
     login: "Login",
     logout: "Logout",
-    adminLoginTitle: "Admin Login",
     wrongPass: "പാസ്‌വേഡ് തെറ്റാണ്",
-    cancel: "Cancel",
     dailyLabel: "Daily"
   }
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v6_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v6_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v7_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v7_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   isAdmin: sessionStorage.getItem("swalath_admin_auth") === "1",
   selectedDate: getTodayKolkata(),
   selectedMonth: getCurrentMonthKolkata(),
@@ -462,7 +456,6 @@ function parseTimestampMs(rawTs) {
   }
   return 0;
 }
-
 function parseCSV(text) {
   const rows = [];
   let row = [], field = "", inQuotes = false;
@@ -522,6 +515,7 @@ function processSheetRows(rawRows) {
   return Array.from(latestByKey.values());
 }
 
+// All submissions for the selected date (no Top 10 cap)
 function getDailyEntries(records, dateStr) {
   const dayRecs = records.filter(r => r.date === dateStr);
   const groupTotal = dayRecs.reduce((s, r) => s + r.total, 0);
@@ -554,7 +548,7 @@ function buildShareText() {
     `─────────────────`
   ];
 
-  data.entries.slice(0, 10).forEach((item, i) => {
+  data.entries.forEach((item, i) => {
     const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
     lines.push(`${medal} *${item.isPublic ? item.name : t("anonymous")}* — ${item.total.toLocaleString()}`);
   });
@@ -609,12 +603,12 @@ async function shareLeaderboardImage() {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   const data = getDailyEntries(state.records, state.selectedDate);
-  const top10 = data.entries.slice(0, 10);
+  const allEntries = data.entries;
   const width = 900;
   const rowHeight = 68;
   const headerHeight = 200;
   const footerHeight = 130;
-  const height = headerHeight + Math.max(1, top10.length) * rowHeight + footerHeight;
+  const height = headerHeight + Math.max(1, allEntries.length) * rowHeight + footerHeight;
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -638,7 +632,7 @@ async function shareLeaderboardImage() {
   ctx.font = "600 24px 'Inter', 'Noto Sans Malayalam', sans-serif";
   ctx.fillText(subtitle, width / 2, 135);
 
-  top10.forEach((item, idx) => {
+  allEntries.forEach((item, idx) => {
     const y = headerHeight + idx * rowHeight;
     ctx.fillStyle = idx % 2 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.05)";
     ctx.beginPath();
@@ -844,13 +838,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v6_lang", state.lang);
+    localStorage.setItem("swalath_v7_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v6_theme", state.theme);
+    localStorage.setItem("swalath_v7_theme", state.theme);
     render();
   });
 
@@ -866,10 +860,4 @@ function init() {
 init();
 </script>
 </body>
-</html> document.getElementById("admin-pass-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") handleAdminLogin();
-  });
-
-  document.getElementById("lang-toggle").addEventListener("click", () => {
-    state.lang = state.lang === "en" ? "ml" : "en";
-    localStorag
+</html>
