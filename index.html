@@ -94,7 +94,6 @@
     .btn-wa { background: #16a34a; color: #ffffff; border-color: #16a34a; }
     .btn-wa:hover { background: #15803d; }
 
-    /* Always 3 boxes in a single horizontal line */
     .totals-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -164,8 +163,9 @@
 
     .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
+    /* Hidden by default; shown ONLY when logged in as admin */
     .share-bar {
-      display: flex;
+      display: none;
       flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 1rem;
@@ -174,6 +174,10 @@
       border-radius: var(--radius);
       padding: 0.75rem;
       box-shadow: var(--shadow);
+    }
+
+    .share-bar.visible {
+      display: flex;
     }
 
     .share-bar button {
@@ -336,7 +340,7 @@
     <input type="date" id="date-picker" />
   </section>
 
-  <div class="share-bar" id="admin-share-bar" hidden>
+  <div class="share-bar" id="admin-share-bar">
     <button class="btn-wa" id="btn-share-wa" type="button">WhatsApp share</button>
     <button id="btn-copy-text" type="button">Copy text</button>
     <button class="btn-primary" id="btn-share-img" type="button">Share image</button>
@@ -401,9 +405,9 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v7_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v7_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-  isAdmin: sessionStorage.getItem("swalath_admin_auth") === "1",
+  lang: localStorage.getItem("swalath_v8_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v8_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  isAdmin: false,
   selectedDate: getTodayKolkata(),
   selectedMonth: getCurrentMonthKolkata(),
   records: [],
@@ -515,7 +519,6 @@ function processSheetRows(rawRows) {
   return Array.from(latestByKey.values());
 }
 
-// All submissions for the selected date (no Top 10 cap)
 function getDailyEntries(records, dateStr) {
   const dayRecs = records.filter(r => r.date === dateStr);
   const groupTotal = dayRecs.reduce((s, r) => s + r.total, 0);
@@ -539,6 +542,7 @@ function getRankIcon(rank) {
 }
 
 function buildShareText() {
+  if (!state.isAdmin) return "";
   const data = getDailyEntries(state.records, state.selectedDate);
   const periodLabel = `📅 ${state.selectedDate}`;
 
@@ -562,10 +566,12 @@ function buildShareText() {
 }
 
 function shareWhatsAppText() {
+  if (!state.isAdmin) return;
   window.open(`https://wa.me/?text=${encodeURIComponent(buildShareText())}`, "_blank", "noopener");
 }
 
 function copyShareText() {
+  if (!state.isAdmin) return;
   const text = buildShareText();
   const btn = document.getElementById("btn-copy-text");
 
@@ -600,6 +606,7 @@ function fallbackCopy(text, cb) {
 }
 
 async function shareLeaderboardImage() {
+  if (!state.isAdmin) return;
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   const data = getDailyEntries(state.records, state.selectedDate);
@@ -698,7 +705,9 @@ function render() {
   document.getElementById("lbl-monthly-total").textContent = t("monthlyTotal");
   document.getElementById("lbl-overall-total").textContent = t("overallTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
-  document.getElementById("admin-share-bar").hidden = !state.isAdmin;
+
+  const shareBar = document.getElementById("admin-share-bar");
+  shareBar.classList.toggle("visible", state.isAdmin);
 
   const container = document.getElementById("leaderboard-container");
 
@@ -793,7 +802,6 @@ function handleAdminLogin() {
   const pass = document.getElementById("admin-pass-input").value;
   if (pass === ADMIN_PASSWORD) {
     state.isAdmin = true;
-    sessionStorage.setItem("swalath_admin_auth", "1");
     closeLoginModal();
     render();
   } else {
@@ -823,7 +831,6 @@ function init() {
   document.getElementById("login-btn").addEventListener("click", () => {
     if (state.isAdmin) {
       state.isAdmin = false;
-      sessionStorage.removeItem("swalath_admin_auth");
       render();
     } else {
       openLoginModal();
@@ -838,13 +845,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v7_lang", state.lang);
+    localStorage.setItem("swalath_v8_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v7_theme", state.theme);
+    localStorage.setItem("swalath_v8_theme", state.theme);
     render();
   });
 
