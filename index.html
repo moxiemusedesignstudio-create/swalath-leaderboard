@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swalath Updates</title>
+  <title>Swalath leaderboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,7 +15,6 @@
       --text: #0f172a;
       --text-muted: #475569;
       --primary: #0f766e;
-      --primary-soft: #f0fdfa;
       --primary-text: #ffffff;
       --border: #e2e8f0;
       --success: #059669;
@@ -32,7 +31,6 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #14b8a6;
-      --primary-soft: #134e4a;
       --primary-text: #042f2e;
       --border: #334155;
       --success: #34d399;
@@ -49,11 +47,6 @@
       color: var(--text);
       line-height: 1.55;
       padding-bottom: 2.5rem;
-    }
-
-    .arabic {
-      font-family: 'Amiri', serif;
-      direction: rtl;
     }
 
     .container {
@@ -79,14 +72,15 @@
       max-width: 760px;
       margin: 0 auto;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    h1 { font-size: 1.2rem; font-weight: 700; }
-    .controls { display: flex; gap: 0.4rem; }
+    h1 { font-size: 1.15rem; font-weight: 700; }
+    .controls { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
 
     button, input {
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -97,39 +91,8 @@
     button { cursor: pointer; font-weight: 600; }
     button:hover { background: var(--surface-alt); }
     .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-
-    .hadith-banner {
-      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
-      border: 1px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 1.1rem 1rem;
-      margin-bottom: 1rem;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .hadith-intro {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 0.25rem;
-    }
-
-    .hadith-arabic {
-      font-size: 1.55rem;
-      font-weight: 700;
-      line-height: 1.85;
-      color: var(--text);
-      margin: 0.2rem 0 0.6rem;
-    }
-
-    .hadith-meaning {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      border-top: 1px dashed var(--border);
-      padding-top: 0.6rem;
-    }
+    .btn-wa { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    .btn-wa:hover { background: #15803d; }
 
     /* Always 3 boxes in a single horizontal line */
     .totals-grid {
@@ -201,6 +164,25 @@
 
     .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
+    /* Admin Share Bar */
+    .share-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .share-bar button {
+      flex: 1;
+      min-width: 110px;
+      padding: 0.55rem 0.75rem;
+    }
+
     .lb-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
     .lb-card {
@@ -269,14 +251,48 @@
     }
 
     .meta-footer { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 1.5rem; }
+
+    /* Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.25);
+    }
+
+    .modal-card h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+    .modal-card input[type="password"] {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .modal-error { color: var(--danger); font-size: 0.78rem; min-height: 1.1rem; margin-bottom: 0.5rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
   </style>
 </head>
 <body>
 
 <header>
   <div class="header-row">
-    <h1 id="app-title">Swalath Updates</h1>
+    <h1 id="app-title">Swalath leaderboard</h1>
     <div class="controls">
+      <button id="login-btn" type="button">Login</button>
       <button id="lang-toggle" type="button">മലയാളം</button>
       <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
       <button id="refresh-btn" type="button" aria-label="Refresh">↻</button>
@@ -284,15 +300,19 @@
   </div>
 </header>
 
-<main class="container">
-  <section class="hadith-banner" aria-label="Hadith">
-    <div class="hadith-intro arabic" lang="ar">قال رسول الله ﷺ:</div>
-    <div class="hadith-arabic arabic" lang="ar">مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا</div>
-    <div class="hadith-meaning" id="hadith-meaning">
-      അർത്ഥം: "ആരെങ്കിലും എന്റെ മേൽ ഒരു പ്രാവശ്യം സ്വലാത്ത് ചൊല്ലിയാൽ അല്ലാഹു അവന്റെ മേൽ പത്ത് അനുഗ്രഹങ്ങൾ വർഷിക്കും."
+<div class="modal-backdrop" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <h2 id="modal-title">Admin Login</h2>
+    <input type="password" id="admin-pass-input" placeholder="Password" autocomplete="current-password" />
+    <div class="modal-error" id="modal-error"></div>
+    <div class="modal-actions">
+      <button type="button" id="cancel-login-btn">Cancel</button>
+      <button type="button" class="btn-primary" id="submit-login-btn">Login</button>
     </div>
-  </section>
+  </div>
+</div>
 
+<main class="container">
   <section class="totals-grid" aria-label="Totals">
     <div class="stat-card">
       <div class="stat-label" id="lbl-daily-total">Daily Total</div>
@@ -318,6 +338,12 @@
     <input type="date" id="date-picker" />
   </section>
 
+  <div class="share-bar" id="admin-share-bar" hidden>
+    <button class="btn-wa" id="btn-share-wa" type="button">WhatsApp share</button>
+    <button id="btn-copy-text" type="button">Copy text</button>
+    <button class="btn-primary" id="btn-share-img" type="button">Share image</button>
+  </div>
+
   <section id="leaderboard-container" aria-live="polite"></section>
 
   <footer class="meta-footer">
@@ -326,9 +352,11 @@
 </main>
 
 <script>
+const HEADING_TITLE = "Swalath leaderboard";
+const ADMIN_PASSWORD = "Adminsw13";
+
 const CONFIG = {
   CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7Entun4EcIx26WnHrssb3lTqTx4yh2InfKpienpIiys83NWGD3qjPIzfH8dq9vcxoiD_uC_F5fNXp/pub?gid=1294742423&single=true&output=csv",
-  GROUP_NAME: "Swalath Updates",
   DAILY_TARGET: 100,
   COUNT_COLUMN_NAME: "Today's Swalath Count",
   REFRESH_MINUTES: 5,
@@ -347,7 +375,14 @@ const TRANSLATIONS = {
     retry: "Retry",
     anonymous: "Anonymous",
     targetDone: "Target Completed",
-    lastUpdated: "Last updated:"
+    lastUpdated: "Last updated:",
+    copied: "Copied!",
+    login: "Login",
+    logout: "Logout",
+    adminLoginTitle: "Admin Login",
+    wrongPass: "Incorrect password",
+    cancel: "Cancel",
+    dailyLabel: "Daily"
   },
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ",
@@ -360,13 +395,21 @@ const TRANSLATIONS = {
     retry: "വീണ്ടും ശ്രമിക്കുക",
     anonymous: "അജ്ഞാതൻ (Anonymous)",
     targetDone: "ലക്ഷ്യം പൂർത്തിയായി",
-    lastUpdated: "അവസാനം പുതുക്കിയത്:"
+    lastUpdated: "അവസാനം പുതുക്കിയത്:",
+    copied: "കോപ്പി ചെയ്തു!",
+    login: "Login",
+    logout: "Logout",
+    adminLoginTitle: "Admin Login",
+    wrongPass: "പാസ്‌വേഡ് തെറ്റാണ്",
+    cancel: "Cancel",
+    dailyLabel: "Daily"
   }
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v5_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v5_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v6_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v6_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  isAdmin: sessionStorage.getItem("swalath_admin_auth") === "1",
   selectedDate: getTodayKolkata(),
   selectedMonth: getCurrentMonthKolkata(),
   records: [],
@@ -479,6 +522,13 @@ function processSheetRows(rawRows) {
   return Array.from(latestByKey.values());
 }
 
+function getDailyEntries(records, dateStr) {
+  const dayRecs = records.filter(r => r.date === dateStr);
+  const groupTotal = dayRecs.reduce((s, r) => s + r.total, 0);
+  const entries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  return { entries, groupTotal };
+}
+
 function escapeHtml(str) {
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -494,15 +544,167 @@ function getRankIcon(rank) {
   return `${rank}`;
 }
 
+function buildShareText() {
+  const data = getDailyEntries(state.records, state.selectedDate);
+  const periodLabel = `📅 ${state.selectedDate}`;
+
+  const lines = [
+    `*${HEADING_TITLE}*`,
+    periodLabel,
+    `─────────────────`
+  ];
+
+  data.entries.slice(0, 10).forEach((item, i) => {
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
+    lines.push(`${medal} *${item.isPublic ? item.name : t("anonymous")}* — ${item.total.toLocaleString()}`);
+  });
+
+  lines.push(
+    `─────────────────`,
+    `🤲 *${t("dailyTotal")}: ${data.groupTotal.toLocaleString()}*`
+  );
+
+  return lines.join("\n");
+}
+
+function shareWhatsAppText() {
+  window.open(`https://wa.me/?text=${encodeURIComponent(buildShareText())}`, "_blank", "noopener");
+}
+
+function copyShareText() {
+  const text = buildShareText();
+  const btn = document.getElementById("btn-copy-text");
+
+  const onSuccess = () => {
+    const orig = btn.textContent;
+    btn.textContent = "✓ " + t("copied");
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 2000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+  } else {
+    fallbackCopy(text, onSuccess);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand("copy");
+    cb();
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+async function shareLeaderboardImage() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const data = getDailyEntries(state.records, state.selectedDate);
+  const top10 = data.entries.slice(0, 10);
+  const width = 900;
+  const rowHeight = 68;
+  const headerHeight = 200;
+  const footerHeight = 130;
+  const height = headerHeight + Math.max(1, top10.length) * rowHeight + footerHeight;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 0, height);
+  grad.addColorStop(0, "#0f766e");
+  grad.addColorStop(0.28, "#115e59");
+  grad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 40px 'Inter', 'Noto Sans Malayalam', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(HEADING_TITLE, width / 2, 85);
+
+  const subtitle = `${t("dailyLabel")} • ${state.selectedDate}`;
+  ctx.fillStyle = "#99f6e4";
+  ctx.font = "600 24px 'Inter', 'Noto Sans Malayalam', sans-serif";
+  ctx.fillText(subtitle, width / 2, 135);
+
+  top10.forEach((item, idx) => {
+    const y = headerHeight + idx * rowHeight;
+    ctx.fillStyle = idx % 2 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.05)";
+    ctx.beginPath();
+    ctx.roundRect(48, y, width - 96, 56, 12);
+    ctx.fill();
+
+    ctx.fillStyle = idx === 0 ? "#fde047" : idx === 1 ? "#e2e8f0" : idx === 2 ? "#fdba74" : "#5eead4";
+    ctx.font = "700 26px 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`#${idx + 1}`, 72, y + 37);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 25px 'Inter', 'Noto Sans Malayalam', 'Amiri', sans-serif";
+    ctx.fillText(item.isPublic ? item.name : t("anonymous"), 145, y + 37);
+
+    ctx.fillStyle = "#ccfbf1";
+    ctx.font = "700 27px 'Inter', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(item.total.toLocaleString(), width - 72, y + 37);
+  });
+
+  const fy = height - 85;
+  ctx.fillStyle = "#14b8a6";
+  ctx.beginPath();
+  ctx.roundRect(48, fy, width - 96, 62, 14);
+  ctx.fill();
+
+  ctx.fillStyle = "#042f2e";
+  ctx.font = "700 26px 'Inter', 'Noto Sans Malayalam', sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(t("dailyTotal"), 74, fy + 40);
+
+  ctx.textAlign = "right";
+  ctx.font = "700 30px 'Inter', sans-serif";
+  ctx.fillText(data.groupTotal.toLocaleString(), width - 74, fy + 41);
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) return;
+    const fileName = `swalath-leaderboard-${state.selectedDate}.png`;
+    const file = new File([blob], fileName, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: HEADING_TITLE, text: buildShareText() });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    link.click();
+  }, "image/png");
+}
+
 function render() {
   document.documentElement.setAttribute("data-theme", state.theme);
   document.documentElement.lang = state.lang;
-  document.getElementById("app-title").textContent = CONFIG.GROUP_NAME;
+  document.getElementById("app-title").textContent = HEADING_TITLE;
+  document.getElementById("login-btn").textContent = state.isAdmin ? t("logout") : t("login");
   document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
   document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
   document.getElementById("lbl-monthly-total").textContent = t("monthlyTotal");
   document.getElementById("lbl-overall-total").textContent = t("overallTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
+  document.getElementById("admin-share-bar").hidden = !state.isAdmin;
 
   const container = document.getElementById("leaderboard-container");
 
@@ -522,9 +724,7 @@ function render() {
     .filter(r => r.date.startsWith(state.selectedMonth))
     .reduce((s, r) => s + r.total, 0);
 
-  const dayRecs = state.records.filter(r => r.date === state.selectedDate);
-  const dailyTotal = dayRecs.reduce((s, r) => s + r.total, 0);
-  const entries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const { entries, groupTotal: dailyTotal } = getDailyEntries(state.records, state.selectedDate);
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
   document.getElementById("val-monthly-total").textContent = monthlyTotal.toLocaleString();
@@ -584,6 +784,29 @@ async function fetchSheetData() {
   }
 }
 
+function openLoginModal() {
+  document.getElementById("modal-error").textContent = "";
+  document.getElementById("admin-pass-input").value = "";
+  document.getElementById("login-modal").classList.add("open");
+  document.getElementById("admin-pass-input").focus();
+}
+
+function closeLoginModal() {
+  document.getElementById("login-modal").classList.remove("open");
+}
+
+function handleAdminLogin() {
+  const pass = document.getElementById("admin-pass-input").value;
+  if (pass === ADMIN_PASSWORD) {
+    state.isAdmin = true;
+    sessionStorage.setItem("swalath_admin_auth", "1");
+    closeLoginModal();
+    render();
+  } else {
+    document.getElementById("modal-error").textContent = t("wrongPass");
+  }
+}
+
 function init() {
   const dateInput = document.getElementById("date-picker");
   dateInput.value = state.selectedDate;
@@ -603,19 +826,38 @@ function init() {
     }
   });
 
+  document.getElementById("login-btn").addEventListener("click", () => {
+    if (state.isAdmin) {
+      state.isAdmin = false;
+      sessionStorage.removeItem("swalath_admin_auth");
+      render();
+    } else {
+      openLoginModal();
+    }
+  });
+
+  document.getElementById("cancel-login-btn").addEventListener("click", closeLoginModal);
+  document.getElementById("submit-login-btn").addEventListener("click", handleAdminLogin);
+  document.getElementById("admin-pass-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleAdminLogin();
+  });
+
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v5_lang", state.lang);
+    localStorage.setItem("swalath_v6_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v5_theme", state.theme);
+    localStorage.setItem("swalath_v6_theme", state.theme);
     render();
   });
 
   document.getElementById("refresh-btn").addEventListener("click", fetchSheetData);
+  document.getElementById("btn-share-wa").addEventListener("click", shareWhatsAppText);
+  document.getElementById("btn-copy-text").addEventListener("click", copyShareText);
+  document.getElementById("btn-share-img").addEventListener("click", shareLeaderboardImage);
 
   fetchSheetData();
   setInterval(fetchSheetData, Math.max(1, CONFIG.REFRESH_MINUTES) * 60 * 1000);
@@ -624,4 +866,10 @@ function init() {
 init();
 </script>
 </body>
-</html>
+</html> document.getElementById("admin-pass-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleAdminLogin();
+  });
+
+  document.getElementById("lang-toggle").addEventListener("click", () => {
+    state.lang = state.lang === "en" ? "ml" : "en";
+    localStorag
