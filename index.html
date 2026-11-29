@@ -57,7 +57,7 @@
     }
 
     .container {
-      max-width: 640px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 1rem;
     }
@@ -76,7 +76,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 640px;
+      max-width: 720px;
       margin: 0 auto;
       gap: 0.5rem;
     }
@@ -86,12 +86,12 @@
 
     button, input {
       font-family: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 0.45rem 0.75rem;
+      padding: 0.4rem 0.65rem;
     }
 
     button { cursor: pointer; font-weight: 600; }
@@ -133,22 +133,46 @@
 
     .totals-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
       margin-bottom: 1rem;
+    }
+
+    @media (max-width: 620px) {
+      .totals-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 0.9rem;
       text-align: center;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
     }
 
     .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
+    .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); }
+
+    .month-filter-wrap {
+      margin-top: 0.15rem;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .month-filter-wrap input[type="month"] {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.5rem;
+      max-width: 100%;
+    }
 
     .date-panel {
       background: var(--surface);
@@ -240,7 +264,7 @@
 
 <header>
   <div class="header-row">
-    <h1 id="app-title">VP Family Swalath Updates</h1>
+    <h1 id="app-title">Swalath Updates</h1>
     <div class="controls">
       <button id="lang-toggle" type="button">മലയാളം</button>
       <button id="theme-toggle" type="button" aria-label="Theme">🌓</button>
@@ -254,15 +278,24 @@
     <div class="hadith-intro arabic" lang="ar">قال رسول الله ﷺ:</div>
     <div class="hadith-arabic arabic" lang="ar">مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا</div>
     <div class="hadith-meaning" id="hadith-meaning">
-      മുത്ത് നബിﷺ പറഞ്ഞു: "ആരെങ്കിലും എന്റെ മേൽ ഒരു പ്രാവശ്യം സ്വലാത്ത് ചൊല്ലിയാൽ അല്ലാഹു അവന്റെ മേൽ പത്ത് അനുഗ്രഹങ്ങൾ വർഷിക്കും."
+      അർത്ഥം: "ആരെങ്കിലും എന്റെ മേൽ ഒരു പ്രാവശ്യം സ്വലാത്ത് ചൊല്ലിയാൽ അല്ലാഹു അവന്റെ മേൽ പത്ത് അനുഗ്രഹങ്ങൾ വർഷിക്കും."
     </div>
   </section>
 
-  <section class="totals-grid">
+  <section class="totals-grid" aria-label="Totals">
     <div class="stat-card">
       <div class="stat-label" id="lbl-daily-total">Daily Total</div>
       <div class="stat-value" id="val-daily-total">0</div>
     </div>
+
+    <div class="stat-card">
+      <div class="stat-label" id="lbl-monthly-total">Monthly Total</div>
+      <div class="stat-value" id="val-monthly-total">0</div>
+      <div class="month-filter-wrap">
+        <input type="month" id="month-picker" aria-label="Select Month and Year" />
+      </div>
+    </div>
+
     <div class="stat-card">
       <div class="stat-label" id="lbl-overall-total">Overall Total</div>
       <div class="stat-value" id="val-overall-total">0</div>
@@ -294,6 +327,7 @@ const CONFIG = {
 const TRANSLATIONS = {
   en: {
     dailyTotal: "Daily Total",
+    monthlyTotal: "Monthly Total",
     overallTotal: "Overall Total",
     selectDate: "Select Date",
     loading: "Loading submissions...",
@@ -306,6 +340,7 @@ const TRANSLATIONS = {
   },
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ സ്വലാത്ത്",
+    monthlyTotal: "മാസത്തെ ആകെ സ്വലാത്ത്",
     overallTotal: "മൊത്തത്തിലുള്ള ആകെ സ്വലാത്ത്",
     selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
     loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
@@ -319,9 +354,10 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v3_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v3_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v4_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v4_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   selectedDate: getTodayKolkata(),
+  selectedMonth: getCurrentMonthKolkata(),
   records: [],
   loading: true,
   error: null,
@@ -334,6 +370,10 @@ function getTodayKolkata() {
   }).formatToParts(new Date());
   const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
   return `${map.year}-${map.month}-${map.day}`;
+}
+
+function getCurrentMonthKolkata() {
+  return getTodayKolkata().slice(0, 7);
 }
 
 function normalizeDateString(raw) {
@@ -449,6 +489,7 @@ function render() {
   document.getElementById("app-title").textContent = CONFIG.GROUP_NAME;
   document.getElementById("lang-toggle").textContent = state.lang === "en" ? "മലയാളം" : "English";
   document.getElementById("lbl-daily-total").textContent = t("dailyTotal");
+  document.getElementById("lbl-monthly-total").textContent = t("monthlyTotal");
   document.getElementById("lbl-overall-total").textContent = t("overallTotal");
   document.getElementById("lbl-date").textContent = t("selectDate");
 
@@ -465,8 +506,13 @@ function render() {
     return;
   }
 
-  // Overall total across all deduplicated submissions
+  // Overall total across all records
   const overallTotal = state.records.reduce((s, r) => s + r.total, 0);
+
+  // Monthly total for selected YYYY-MM
+  const monthlyTotal = state.records
+    .filter(r => r.date.startsWith(state.selectedMonth))
+    .reduce((s, r) => s + r.total, 0);
 
   // Daily submissions for selected date
   const dayRecs = state.records.filter(r => r.date === state.selectedDate);
@@ -474,6 +520,7 @@ function render() {
   const entries = [...dayRecs].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
+  document.getElementById("val-monthly-total").textContent = monthlyTotal.toLocaleString();
   document.getElementById("val-overall-total").textContent = overallTotal.toLocaleString();
 
   if (entries.length === 0) {
@@ -540,15 +587,24 @@ function init() {
     }
   });
 
+  const monthInput = document.getElementById("month-picker");
+  monthInput.value = state.selectedMonth;
+  monthInput.addEventListener("change", (e) => {
+    if (e.target.value) {
+      state.selectedMonth = e.target.value;
+      render();
+    }
+  });
+
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v3_lang", state.lang);
+    localStorage.setItem("swalath_v4_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v3_theme", state.theme);
+    localStorage.setItem("swalath_v4_theme", state.theme);
     render();
   });
 
