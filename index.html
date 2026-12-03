@@ -164,6 +164,17 @@
 
     .date-panel label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
+    .lb-heading-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      padding: 0 0.15rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
     /* Hidden by default; shown ONLY when logged in as admin */
     .share-bar {
       display: none;
@@ -347,6 +358,11 @@
     <button class="btn-primary" id="btn-share-img" type="button">Share image</button>
   </div>
 
+  <div class="lb-heading-bar" id="lb-heading-bar">
+    <span id="lb-mode-label"></span>
+    <span id="lb-count-label"></span>
+  </div>
+
   <section id="leaderboard-container" aria-live="polite"></section>
 
   <footer class="meta-footer">
@@ -374,6 +390,7 @@ const TRANSLATIONS = {
     selectDate: "Select Date",
     loading: "Loading submissions...",
     emptyDaily: "No submissions found for this date.",
+    emptyMonth: "No submissions found for this month.",
     errorFetch: "Could not load data. Please try again.",
     retry: "Retry",
     anonymous: "Anonymous",
@@ -383,7 +400,9 @@ const TRANSLATIONS = {
     login: "Login",
     logout: "Logout",
     wrongPass: "Incorrect password",
-    dailyLabel: "Daily"
+    dailyBoard: "Daily Leaderboard",
+    monthlyBoard: "Monthly Leaderboard",
+    membersLabel: "members"
   },
   ml: {
     dailyTotal: "ഇന്നത്തെ ആകെ",
@@ -392,6 +411,7 @@ const TRANSLATIONS = {
     selectDate: "തീയതി തിരഞ്ഞെടുക്കുക",
     loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
     emptyDaily: "ഈ തീയതിയിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    emptyMonth: "ഈ മാസത്തിൽ കണക്കുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
     errorFetch: "വിവരങ്ങൾ ലഭ്യമായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     retry: "വീണ്ടും ശ്രമിക്കുക",
     anonymous: "അജ്ഞാതൻ (Anonymous)",
@@ -401,14 +421,17 @@ const TRANSLATIONS = {
     login: "Login",
     logout: "Logout",
     wrongPass: "പാസ്‌വേഡ് തെറ്റാണ്",
-    dailyLabel: "Daily"
+    dailyBoard: "ദിവസത്തെ ലീഡർബോർഡ്",
+    monthlyBoard: "മാസത്തെ ലീഡർബോർഡ്",
+    membersLabel: "പേർ"
   }
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v9_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v9_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v10_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v10_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   isAdmin: false,
+  viewMode: "daily", // "daily" when date changes, "month" when month filter changes
   selectedDate: getTodayKolkata(),
   selectedMonth: getCurrentMonthKolkata(),
   records: [],
@@ -527,11 +550,26 @@ function getDailyEntries(records, dateStr) {
   return { entries, groupTotal };
 }
 
-function getMonthlyTotal(records, monthStr) {
-  if (!monthStr) return 0;
-  return records
-    .filter(r => r.date && r.date.startsWith(monthStr))
-    .reduce((s, r) => s + r.total, 0);
+function getMonthlyEntriesAndTotal(records, monthStr) {
+  if (!monthStr) return { entries: [], groupTotal: 0 };
+  const monthRecs = records.filter(r => r.date && r.date.startsWith(monthStr));
+  const groupTotal = monthRecs.reduce((s, r) => s + r.total, 0);
+
+  const byPerson = new Map();
+  for (const r of monthRecs) {
+    const key = r.name.toLowerCase();
+    if (!byPerson.has(key)) {
+      byPerson.set(key, { name: r.name, total: 0, isPublic: r.isPublic, daysCount: 0 });
+    }
+    const person = byPerson.get(key);
+    person.total += r.total;
+    person.daysCount += 1;
+    // If latest record for that person in the month marks private, respect it
+    person.isPublic = r.isPublic;
+  }
+
+  const entries = Array.from(byPerson.values()).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  return { entries, groupTotal };
 }
 
 function formatDateWithDay(isoDateStr) {
@@ -542,6 +580,12 @@ function formatDateWithDay(isoDateStr) {
   const dd = String(d).padStart(2, "0");
   const mm = String(m).padStart(2, "0");
   return `${dd}-${mm}-${y} (${dayName})`;
+}
+
+function formatMonthLabel(monthStr) {
+  if (!monthStr || !monthStr.includes("-")) return monthStr;
+  const [y, m] = monthStr.split("-");
+  return `${m}-${y}`;
 }
 
 function escapeHtml(str) {
@@ -559,25 +603,47 @@ function getRankIcon(rank) {
   return `${rank}`;
 }
 
+function getActiveLeaderboardData() {
+  if (state.viewMode === "month") {
+    const monthData = getMonthlyEntriesAndTotal(state.records, state.selectedMonth);
+    return {
+      entries: monthData.entries,
+      groupTotal: monthData.groupTotal,
+      periodLabel: `📆 ${formatMonthLabel(state.selectedMonth)}`,
+      subtitle: `${t("monthlyBoard")} • ${formatMonthLabel(state.selectedMonth)}`,
+      totalLabel: t("monthlyTotal"),
+      targetVal: CONFIG.DAILY_TARGET * 30
+    };
+  }
+  const dailyData = getDailyEntries(state.records, state.selectedDate);
+  return {
+    entries: dailyData.entries,
+    groupTotal: dailyData.groupTotal,
+    periodLabel: `📅 ${formatDateWithDay(state.selectedDate)}`,
+    subtitle: `${t("dailyBoard")} • ${formatDateWithDay(state.selectedDate)}`,
+    totalLabel: t("dailyTotal"),
+    targetVal: CONFIG.DAILY_TARGET
+  };
+}
+
 function buildShareText() {
   if (!state.isAdmin) return "";
-  const data = getDailyEntries(state.records, state.selectedDate);
-  const periodLabel = `📅 ${formatDateWithDay(state.selectedDate)}`;
+  const active = getActiveLeaderboardData();
 
   const lines = [
     `*${HEADING_TITLE}*`,
-    periodLabel,
+    active.periodLabel,
     `─────────────────`
   ];
 
-  data.entries.forEach((item, i) => {
+  active.entries.forEach((item, i) => {
     const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
     lines.push(`${medal} *${item.isPublic ? item.name : t("anonymous")}* — ${item.total.toLocaleString()}`);
   });
 
   lines.push(
     `─────────────────`,
-    `🤲 *${t("dailyTotal")}: ${data.groupTotal.toLocaleString()}*`
+    `🤲 *${active.totalLabel}: ${active.groupTotal.toLocaleString()}*`
   );
 
   return lines.join("\n");
@@ -627,8 +693,8 @@ async function shareLeaderboardImage() {
   if (!state.isAdmin) return;
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-  const data = getDailyEntries(state.records, state.selectedDate);
-  const allEntries = data.entries;
+  const active = getActiveLeaderboardData();
+  const allEntries = active.entries;
   const width = 900;
   const rowHeight = 68;
   const headerHeight = 200;
@@ -652,10 +718,9 @@ async function shareLeaderboardImage() {
   ctx.textAlign = "center";
   ctx.fillText(HEADING_TITLE, width / 2, 85);
 
-  const subtitle = `${t("dailyLabel")} • ${formatDateWithDay(state.selectedDate)}`;
   ctx.fillStyle = "#99f6e4";
   ctx.font = "600 24px 'Inter', 'Noto Sans Malayalam', sans-serif";
-  ctx.fillText(subtitle, width / 2, 135);
+  ctx.fillText(active.subtitle, width / 2, 135);
 
   allEntries.forEach((item, idx) => {
     const y = headerHeight + idx * rowHeight;
@@ -688,15 +753,16 @@ async function shareLeaderboardImage() {
   ctx.fillStyle = "#042f2e";
   ctx.font = "700 26px 'Inter', 'Noto Sans Malayalam', sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(t("dailyTotal"), 74, fy + 40);
+  ctx.fillText(active.totalLabel, 74, fy + 40);
 
   ctx.textAlign = "right";
   ctx.font = "700 30px 'Inter', sans-serif";
-  ctx.fillText(data.groupTotal.toLocaleString(), width - 74, fy + 41);
+  ctx.fillText(active.groupTotal.toLocaleString(), width - 74, fy + 41);
 
   canvas.toBlob(async (blob) => {
     if (!blob) return;
-    const fileName = `swalath-leaderboard-${state.selectedDate}.png`;
+    const suffix = state.viewMode === "month" ? state.selectedMonth : state.selectedDate;
+    const fileName = `swalath-leaderboard-${suffix}.png`;
     const file = new File([blob], fileName, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
@@ -741,23 +807,30 @@ function render() {
   }
 
   const overallTotal = state.records.reduce((s, r) => s + r.total, 0);
-  const monthlyTotal = getMonthlyTotal(state.records, state.selectedMonth);
-  const { entries, groupTotal: dailyTotal } = getDailyEntries(state.records, state.selectedDate);
+  const monthlyData = getMonthlyEntriesAndTotal(state.records, state.selectedMonth);
+  const dailyData = getDailyEntries(state.records, state.selectedDate);
 
-  document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
-  document.getElementById("val-monthly-total").textContent = monthlyTotal.toLocaleString();
+  document.getElementById("val-daily-total").textContent = dailyData.groupTotal.toLocaleString();
+  document.getElementById("val-monthly-total").textContent = monthlyData.groupTotal.toLocaleString();
   document.getElementById("val-overall-total").textContent = overallTotal.toLocaleString();
 
+  const active = getActiveLeaderboardData();
+  const entries = active.entries;
+
+  document.getElementById("lb-mode-label").textContent = active.subtitle;
+  document.getElementById("lb-count-label").textContent = `${entries.length} ${t("membersLabel")}`;
+
   if (entries.length === 0) {
-    container.innerHTML = `<div class="state-box">${escapeHtml(t("emptyDaily"))}</div>`;
+    const emptyMsg = state.viewMode === "month" ? t("emptyMonth") : t("emptyDaily");
+    container.innerHTML = `<div class="state-box">${escapeHtml(emptyMsg)}</div>`;
   } else {
     container.innerHTML = `<div class="lb-list">${entries.map((item, idx) => {
       const rank = idx + 1;
       const topClass = rank <= 3 ? `top-${rank}` : "";
       const trophyClass = rank <= 3 ? `trophy-${rank}` : "";
       const displayName = item.isPublic ? item.name : t("anonymous");
-      const pct = Math.min(100, Math.round((item.total / (CONFIG.DAILY_TARGET || 1)) * 100));
-      const done = item.total >= CONFIG.DAILY_TARGET;
+      const pct = Math.min(100, Math.round((item.total / (active.targetVal || 1)) * 100));
+      const done = item.total >= active.targetVal;
 
       return `
         <article class="lb-card ${topClass}">
@@ -830,6 +903,7 @@ function init() {
   dateInput.addEventListener("change", (e) => {
     if (e.target.value) {
       state.selectedDate = e.target.value;
+      state.viewMode = "daily";
       render();
     }
   });
@@ -839,6 +913,7 @@ function init() {
   const syncMonth = (e) => {
     if (e.target.value) {
       state.selectedMonth = e.target.value;
+      state.viewMode = "month";
       render();
     }
   };
@@ -862,13 +937,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v9_lang", state.lang);
+    localStorage.setItem("swalath_v10_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v9_theme", state.theme);
+    localStorage.setItem("swalath_v10_theme", state.theme);
     render();
   });
 
