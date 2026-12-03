@@ -94,6 +94,7 @@
     .btn-wa { background: #16a34a; color: #ffffff; border-color: #16a34a; }
     .btn-wa:hover { background: #15803d; }
 
+    /* Always 3 boxes in a single horizontal line */
     .totals-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -405,8 +406,8 @@ const TRANSLATIONS = {
 };
 
 let state = {
-  lang: localStorage.getItem("swalath_v8_lang") || CONFIG.DEFAULT_LANGUAGE,
-  theme: localStorage.getItem("swalath_v8_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  lang: localStorage.getItem("swalath_v9_lang") || CONFIG.DEFAULT_LANGUAGE,
+  theme: localStorage.getItem("swalath_v9_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   isAdmin: false,
   selectedDate: getTodayKolkata(),
   selectedMonth: getCurrentMonthKolkata(),
@@ -526,6 +527,23 @@ function getDailyEntries(records, dateStr) {
   return { entries, groupTotal };
 }
 
+function getMonthlyTotal(records, monthStr) {
+  if (!monthStr) return 0;
+  return records
+    .filter(r => r.date && r.date.startsWith(monthStr))
+    .reduce((s, r) => s + r.total, 0);
+}
+
+function formatDateWithDay(isoDateStr) {
+  const [y, m, d] = isoDateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dayName = days[dt.getUTCDay()];
+  const dd = String(d).padStart(2, "0");
+  const mm = String(m).padStart(2, "0");
+  return `${dd}-${mm}-${y} (${dayName})`;
+}
+
 function escapeHtml(str) {
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -544,7 +562,7 @@ function getRankIcon(rank) {
 function buildShareText() {
   if (!state.isAdmin) return "";
   const data = getDailyEntries(state.records, state.selectedDate);
-  const periodLabel = `📅 ${state.selectedDate}`;
+  const periodLabel = `📅 ${formatDateWithDay(state.selectedDate)}`;
 
   const lines = [
     `*${HEADING_TITLE}*`,
@@ -634,7 +652,7 @@ async function shareLeaderboardImage() {
   ctx.textAlign = "center";
   ctx.fillText(HEADING_TITLE, width / 2, 85);
 
-  const subtitle = `${t("dailyLabel")} • ${state.selectedDate}`;
+  const subtitle = `${t("dailyLabel")} • ${formatDateWithDay(state.selectedDate)}`;
   ctx.fillStyle = "#99f6e4";
   ctx.font = "600 24px 'Inter', 'Noto Sans Malayalam', sans-serif";
   ctx.fillText(subtitle, width / 2, 135);
@@ -723,10 +741,7 @@ function render() {
   }
 
   const overallTotal = state.records.reduce((s, r) => s + r.total, 0);
-  const monthlyTotal = state.records
-    .filter(r => r.date.startsWith(state.selectedMonth))
-    .reduce((s, r) => s + r.total, 0);
-
+  const monthlyTotal = getMonthlyTotal(state.records, state.selectedMonth);
   const { entries, groupTotal: dailyTotal } = getDailyEntries(state.records, state.selectedDate);
 
   document.getElementById("val-daily-total").textContent = dailyTotal.toLocaleString();
@@ -821,12 +836,14 @@ function init() {
 
   const monthInput = document.getElementById("month-picker");
   monthInput.value = state.selectedMonth;
-  monthInput.addEventListener("change", (e) => {
+  const syncMonth = (e) => {
     if (e.target.value) {
       state.selectedMonth = e.target.value;
       render();
     }
-  });
+  };
+  monthInput.addEventListener("change", syncMonth);
+  monthInput.addEventListener("input", syncMonth);
 
   document.getElementById("login-btn").addEventListener("click", () => {
     if (state.isAdmin) {
@@ -845,13 +862,13 @@ function init() {
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "ml" : "en";
-    localStorage.setItem("swalath_v8_lang", state.lang);
+    localStorage.setItem("swalath_v9_lang", state.lang);
     render();
   });
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("swalath_v8_theme", state.theme);
+    localStorage.setItem("swalath_v9_theme", state.theme);
     render();
   });
 
