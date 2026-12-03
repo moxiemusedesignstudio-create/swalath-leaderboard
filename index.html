@@ -584,9 +584,15 @@ function formatDateWithDay(isoDateStr) {
 
 function formatMonthLabel(monthStr) {
   if (!monthStr || !monthStr.includes("-")) return monthStr;
-  const [y, m] = monthStr.split("-");
-  return `${m}-${y}`;
+  const [y, m] = monthStr.split("-").map(Number);
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const monthName = months[m - 1] || String(m).padStart(2, "0");
+  return `${monthName} ${y}`;
 }
+
 
 function escapeHtml(str) {
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
